@@ -1,4 +1,4 @@
-const loginController = async(req,res) =>{
+const loginController =async(res,req)=>{
     try {
         
     } catch (error) {
@@ -6,7 +6,7 @@ const loginController = async(req,res) =>{
     }
 }
 
-const registerController = async (res,req) =>{
+const registerController = async (res,req)=>{
     try {
         
     } catch (error) {
@@ -14,6 +14,4 @@ const registerController = async (res,req) =>{
     }
 }
 
-module.exports = {
-    loginController,registerController
-}
+module.exports = { loginController,registerController}
