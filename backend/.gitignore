@@ -1,4 +1,6 @@
-*.env
+*package.json   
+# Logs for .gitignore
+logs/   
 *package-lock.json
-node_modules/
-*package.json
+node_modules
+*.env
