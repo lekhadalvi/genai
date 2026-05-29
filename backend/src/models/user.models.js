@@ -1,4 +1,6 @@
-const userModels = new mongoose.Schema({
+const { default: mongoose } = require("mongoose")
+
+const userSchema = new mongoose.Schema({
     username : {type:String,
         required : true,
     },
@@ -12,4 +14,7 @@ const userModels = new mongoose.Schema({
         type:String,
         required:true
     }
-})
+},{timestamps:true})
+
+
+module.exports = mongoose.model('User',userSchema)
