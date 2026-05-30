@@ -5,7 +5,7 @@ const authRouter = require('./routes/auth.routes')
 app.use(cors({
     origin:true
 }))
-app.use(express.json())
+
 app.use("/auth/api",authRouter)
 
 
