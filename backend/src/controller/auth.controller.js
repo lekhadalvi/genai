@@ -77,7 +77,15 @@ const loginController = async (req, res) => {
   }
 };
 
+const logoutController = ()=>{
+  try {
+    
+  } catch (error) {
+    
+  }
+}
 
 
 
-module.exports = { loginController, registerController };
+
+module.exports = { loginController, registerController,logoutController };
