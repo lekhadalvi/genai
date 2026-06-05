@@ -1,6 +1,7 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const User = require("../models/user.model")
+const User = require("../models/user.model");
+const Blacklist = require("../models/blacklist.models");
 
 
 
@@ -77,15 +78,36 @@ const loginController = async (req, res) => {
   }
 };
 
-const logoutController = ()=>{
+const logoutController =async(req,res)=>{
+  const token = req.cookies.token
   try {
-    
+    if(token){
+      const blacklist_token = await Blacklist.create({token})
+    }
+    res.clearCookie("token")
+    return res.status(200).json({message:"logout sucessfull"})
   } catch (error) {
-    
+    return res.status(500).json({message:"internal server error",error: error.message})
   }
 }
 
 
+ const getmeController = async(req,res) =>{
+  const user = req.user.id
+  try {
+    if(!user){
+       return res.status(404).json({message:"user not found"})
 
+    }
+    const findUser = await User.findById(user);
+    return res.status(200).json({message:"user found",
+      user : findUser._id,
+      name : findUser.username,
+      mail : findUser.email
+    })
+  } catch (error) {
+     return res.status(500).json({message:"internal server error",error: error.message})
+  }
+ }
 
-module.exports = { loginController, registerController,logoutController };
+module.exports = { loginController, registerController,logoutController,getmeController };

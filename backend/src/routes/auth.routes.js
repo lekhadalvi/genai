@@ -6,7 +6,8 @@
  */
 
 const { Router } = require("express");
-const { loginController, registerController } = require("../controller/auth.controller");
+const { loginController, registerController, logoutController, getmeController } = require("../controller/auth.controller");
+const authMiddleware = require("../middleware/auth.middleware");
 
 /**
  * Express router holding all authentication endpoints.
@@ -32,6 +33,8 @@ authRouter.post('/login', loginController);
  * @body {string} password
  */
 authRouter.post('/register', registerController);
+authRouter.post('/logout', logoutController);
+authRouter.get('/getme',authMiddleware, getmeController);
 
 /**
  * Export the auth router to be mounted at `/auth/api` in app.js.
