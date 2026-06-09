@@ -1,19 +1,15 @@
 const mongoose = require('mongoose');
-
-const requiredString = (fieldName) => ({
-  type: String,
-  required: [true, `${fieldName} is required`]
-});
+const { lekha } = require('../reusecode/reuse');
 
 const generalQuestionSchema = new mongoose.Schema({
     question: {
-       ...requiredString("question")
+       ...lekha("question")
     },
     answer: {
-       ...requiredString("answer")
+       ...lekha("answer")
     },
     intention: {
-        ...requiredString("intention")
+        ...lekha("intention")
     },
 
 }, { _id: false });
@@ -28,23 +24,23 @@ const behaviouralquestionSchema = new mongoose.Schema({
 
 const skillGapSchema = new mongoose.Schema({
     skill: {
-       ...requiredString("skill")
+       ...lekha("skill")
     },
     severity: {
-        ...requiredString("severity"),
-        enum: [high, medium, low]
+        ...lekha("severity"),
+        enum: ["high", "medium", "low"]
     }
 }, { _id: false })
 
 const preparationPlanSchema = new mongoose.Schema({
     day: {
-        ...requiredString("day")
+        ...lekha("day")
     },
     focus: {
-        ...requiredString("focus")
+        ...lekha("focus")
     },
     tasks: {
-        ...requiredString("tasks")
+        ...lekha("tasks")
     }
 }, { _id: false })
 
@@ -58,13 +54,13 @@ const interviewSchema = new mongoose.Schema({
         max: 100
     },
     resume: {
-        ...requiredString("resume")
+        ...lekha("resume")
     },
     jobDescription: {
-        ...requiredString("job description")
+        ...lekha("job description")
     },
     selfdescription: {
-        ...requiredString("self description")
+        ...lekha("self description")
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,
