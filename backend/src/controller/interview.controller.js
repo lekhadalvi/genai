@@ -7,3 +7,6 @@ const interviewController =async(req,res) =>{
         
     }
 }
+
+
+const generateInterviewReport = async (req, res) => {}
