@@ -1,33 +1,30 @@
-const { createContext, useState, useEffect } = require("react");
-
-
+import { createContext, useState, useEffect } from "react";
+import { getmeApi } from "../services/auth.api";
 
 export const AuthContext = createContext();
 
-const[user, setUser] = useState(null);
-const [loading, setLoading] = useState(true);
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
- useEffect(() => {
+  useEffect(() => {
     const checkUser = async () => {
       try {
-        const data = await getMe();
-        console.log(data);
-        setuser(data);
+        const data = await getmeApi();
+        setUser(data);
       } catch (e) {
-        setuser(null);
+        setUser(null);
       } finally {
-        setloading(false);
+        setLoading(false);
       }
     };
 
     checkUser();
   }, []);
 
-export const AuthProvider = ({ children }) =>{
-    return (
-        <AuthContext.Provider value={{ user, loading }}>
-            {children}
-        </AuthContext.Provider>
-    )
-}
-
+  return (
+    <AuthContext.Provider value={{ user, loading, setUser, setLoading }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
