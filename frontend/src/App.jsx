@@ -1,7 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import Login from '../features/auth/pages/Login'
 import Register from '../features/auth/pages/Register'
-import { Authprovider } from '../features/auth/context/auth.context'
+import { AuthProvider } from '../features/auth/context/auth.context'
 import { Protected } from './components/Protected'
 import Home from '../features/auth/pages/Home'
 import Interview from '../features/interview/pages/Interview'
@@ -10,7 +10,7 @@ function App() {
  
 
   return (
-   <Authprovider>
+   <AuthProvider>
   <Routes>
     <Route path="/" element={<Login />} />
     <Route path="/register" element={<Register />} />
@@ -25,7 +25,7 @@ function App() {
       <Route path="/interview" element={<Interview />} />
     </Route>
   </Routes>
-</Authprovider>
+</AuthProvider>
 
   )
 }
