@@ -4,9 +4,7 @@ import { api } from "./api";
 export const registerApi = async ({username, email,password}) =>{
     try{
         const data ={username, email, password}
-        const reponse = await api.post("/auth/api/register", {
-            data
-        }); 
+        const reponse = await api.post("/auth/api/register", data);
         return reponse.data;
     }
     catch(err){
@@ -19,9 +17,7 @@ export const registerApi = async ({username, email,password}) =>{
 export const loginApi = async ({email, password}) =>{
     try{
         const data ={email, password}
-        const reponse = await api.post("/auth/api/login", {
-            data
-        }); 
+        const reponse = await api.post("/auth/api/login", data);
         return reponse.data;
     }
     catch(err){
