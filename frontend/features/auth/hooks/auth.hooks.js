@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { loginApi, registerApi } from "../services/auth.api";
+import { loginApi, registerApi } from "../services/auth/api.api";
 
 
 
