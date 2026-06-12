@@ -7,21 +7,21 @@ export const AuthContext = createContext();
 const[user, setUser] = useState(null);
 const [loading, setLoading] = useState(true);
 
-useEffect(() => {
-    const fetchUser = async () => {
-        try {
-           
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-            setUser({ id: 1, name: "John Doe" });
-        } catch (error) {
-            console.error("Error fetching user:", error);
-        } finally {
-            setLoading(false);
-        }
+ useEffect(() => {
+    const checkUser = async () => {
+      try {
+        const data = await getMe();
+        console.log(data);
+        setuser(data);
+      } catch (e) {
+        setuser(null);
+      } finally {
+        setloading(false);
+      }
     };
 
-    fetchUser();
-}, []);
+    checkUser();
+  }, []);
 
 export const AuthProvider = ({ children }) =>{
     return (

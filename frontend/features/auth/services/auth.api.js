@@ -40,3 +40,13 @@ export const logoutApi = async () =>{
         console.log(err);
     }
 }
+
+
+export const getmeApi = async()=>{
+    try {
+        const respone = await api.get("/auth/getme")
+        return respone.data;
+    } catch (error) {
+        console.log(error)
+    }
+}
