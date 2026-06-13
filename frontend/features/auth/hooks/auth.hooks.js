@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { loginApi, registerApi, logoutApi } from "../services/auth.api";
+import { loginApi, registerApi, logoutApi, getmeApi } from "../services/auth.api";
 import { AuthContext } from "../context/auth.context";
 
 const useAuth = () => {
@@ -9,8 +9,11 @@ const useAuth = () => {
         setLoading(true);
         try {
             const response = await registerApi(credentials);
-            setUser(response);
-            return response;
+            // Login response only carries a token; hydrate the real profile
+            // so `user` has a consistent shape (name/email) everywhere.
+            const profile = await getmeApi();
+            setUser(profile);
+            return profile;
         } finally {
             setLoading(false);
         }
@@ -19,9 +22,12 @@ const useAuth = () => {
     const handleLogin = async (credentials) => {
         setLoading(true);
         try {
-            const response = await loginApi(credentials);
-            setUser(response);
-            return response;
+            await loginApi(credentials);
+            // Login response only carries a token; hydrate the real profile
+            // so `user` has a consistent shape (name/email) everywhere.
+            const profile = await getmeApi();
+            setUser(profile);
+            return profile;
         } finally {
             setLoading(false);
         }
