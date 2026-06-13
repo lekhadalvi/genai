@@ -59,11 +59,11 @@ const Login = () => {
 
   const onSubmit = async (values) => {
     setServerError('')
-    const res = await handleLogin(values)
-    if (res) {
+    try {
+      await handleLogin(values)
       navigate('/')
-    } else {
-      setServerError('Invalid email or password. Please try again.')
+    } catch (err) {
+      setServerError(err.message || 'Login failed. Please try again.')
     }
   }
 

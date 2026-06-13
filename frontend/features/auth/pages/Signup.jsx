@@ -74,11 +74,11 @@ const Signup = () => {
 
   const onSubmit = async (values) => {
     setServerError('')
-    const res = await handleRegister(values)
-    if (res) {
+    try {
+      await handleRegister(values)
       navigate('/')
-    } else {
-      setServerError('Could not create account. Email or username may already exist.')
+    } catch (err) {
+      setServerError(err.message || 'Could not create account. Please try again.')
     }
   }
 

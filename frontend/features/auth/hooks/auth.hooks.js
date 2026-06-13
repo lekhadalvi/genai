@@ -11,8 +11,6 @@ const useAuth = () => {
             const response = await registerApi(credentials);
             setUser(response);
             return response;
-        } catch (error) {
-            console.error("Error registering user:", error);
         } finally {
             setLoading(false);
         }
@@ -24,8 +22,6 @@ const useAuth = () => {
             const response = await loginApi(credentials);
             setUser(response);
             return response;
-        } catch (error) {
-            console.error("Error logging in user:", error);
         } finally {
             setLoading(false);
         }
