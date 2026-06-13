@@ -6,7 +6,7 @@ const {
   jobDescription,
   selfDescription,
 } = require("./src/services/temp");
-const generateInterviewReport = require("./src/services/ai.services");
+const { generateInterviewReport } = require("./src/services/ai.services");
 
 connectDB()
 generateInterviewReport({

@@ -21,9 +21,7 @@ const authMiddleware = async (req, res, next) => {
         next()
 
     } catch (error) {
-        // jwt.verify throws TokenExpiredError / JsonWebTokenError / NotBeforeError
-        // for expired or malformed tokens — those are client auth failures (401),
-        // not server faults (500).
+       
         if (error instanceof jwt.JsonWebTokenError || error instanceof jwt.NotBeforeError) {
             return res.status(401).json({ message: "unauthorised: invalid or expired token" })
         }

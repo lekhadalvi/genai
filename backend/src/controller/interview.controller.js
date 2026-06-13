@@ -1,6 +1,7 @@
 const pdfParse = require("pdf-parse");
 const generateInterviewReport = require("../services/ai.services");
 const Interview = require("../models/interview.models");
+const { create } = require("../models/blacklist.models");
 
 const generatereport = async (req, res) => {
   try {
@@ -73,4 +74,30 @@ const generatereport = async (req, res) => {
   }
 };
 
-module.exports = { generatereport };
+const getSingleReport = async (req, res) => {
+  try{
+    const {id} = req.params;
+    const userid = req.user.id;
+
+    const report = await Interview.findOne({_id:id,user:user.id});
+    return res.status(200).json({message:"report fetched",report});
+  }
+  catch(err){
+    return res.status(500).json({message:"Failed to fetch report"});
+  }
+}
+
+const getAllReports = async(req,res)=>{
+try {
+  const {id} = req.params.id
+const userid = req.user.id
+const report = await Interview.find({user :userid})
+.sort({createAt:-1})
+.select("-resume -selfDescription");
+return res.status(200).json({message:"reports fetched",report});
+} catch (error) {
+  return res.status(500).json({message:"Failed to fetch reports"});
+}
+
+}
+module.exports = { generateInterviewReport, getSingleReport, getAllReports };
