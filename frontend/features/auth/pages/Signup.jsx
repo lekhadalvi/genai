@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import AuthForm from '../../../src/components/AuthForm'
 import useAuth from '../hooks/auth.hooks'
+import { useState } from 'react'
 
 const fields = [
   {
