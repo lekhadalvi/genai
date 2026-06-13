@@ -68,6 +68,7 @@ const Field = ({ field, register, error }) => {
         <input
           type={type}
           placeholder={field.placeholder}
+          autoComplete={field.autoComplete ?? (isPassword ? 'new-password' : 'off')}
           aria-invalid={error ? 'true' : 'false'}
           className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-2 ${
             error
@@ -107,8 +108,15 @@ const AuthForm = ({
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm()
+
+  // Run the page's submit handler, then clear the fields each time.
+  const submit = async (values) => {
+    await onSubmit(values)
+    reset()
+  }
 
   return (
     <div className="min-h-screen w-full grid lg:grid-cols-2 bg-slate-50 text-slate-900">
@@ -148,7 +156,7 @@ const AuthForm = ({
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate autoComplete="off">
             {fields.map((field) => (
               <Field
                 key={field.name}
