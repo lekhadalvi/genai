@@ -1,31 +1,16 @@
 import { Route, Routes } from 'react-router-dom'
-import Login from '../features/auth/pages/Login'
-import Register from '../features/auth/pages/Register'
 import { AuthProvider } from '../features/auth/context/auth.context'
-import { Protected } from './components/Protected'
-import Home from '../features/auth/pages/Home'
-import Interview from '../features/interview/pages/Interview'
-import { InterviewProvider } from '../features/interview/context/interview.context'
+import Signup from '../features/auth/pages/Signup'
 function App() {
  
 
   return (
    <AuthProvider>
   <Routes>
-    <Route path="/" element={<Login />} />
-    <Route path="/register" element={<Register />} />
-    <Route
-      element={
-        <InterviewProvider>
-          <Protected />
-        </InterviewProvider>
-      }
-    >
-      <Route path="/home" element={<Home />} />
-      <Route path="/interview" element={<Interview />} />
-    </Route>
+    <Route path="/" element={<Signup/>} />
   </Routes>
 </AuthProvider>
+
 
   )
 }
