@@ -1,7 +1,6 @@
 const pdfParse = require("pdf-parse");
-const generateInterviewReport = require("../services/ai.services");
+const { generateInterviewReport } = require("../services/ai.services");
 const Interview = require("../models/interview.models");
-const { create } = require("../models/blacklist.models");
 
 const generatereport = async (req, res) => {
   try {
@@ -100,4 +99,4 @@ return res.status(200).json({message:"reports fetched",report});
 }
 
 }
-module.exports = { generateInterviewReport, getSingleReport, getAllReports };
+module.exports = { generatereport, getSingleReport, getAllReports };

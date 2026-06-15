@@ -1,6 +1,7 @@
-import { Router } from "express";
-import authMiddleware from "../middleware/auth.middleware";
-import { generateInterviewReport } from "../services/ai.services";
+const { Router } = require("express");
+const authMiddleware = require("../middleware/auth.middleware");
+const upload = require("../middleware/file.middleware");
+const { generatereport, getAllReports, getSingleReport } = require("../controller/interview.controller");
 
 
 const interviewRouter = Router();

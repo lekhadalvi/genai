@@ -1,9 +1,10 @@
 const express = require('express')
 const app = express()
 const cors = require('cors')
-const cookieParser = require("cookie-parser");
 
+const cookieParser = require("cookie-parser");
 const authRouter = require('./routes/auth.routes')
+
 const interviewRouter = require('./routes/interview.routes')
 app.use(cors({
     origin:true,
