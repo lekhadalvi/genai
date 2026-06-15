@@ -1,51 +1,48 @@
-import { useContext } from "react";
-import { loginApi, registerApi, logoutApi, getmeApi } from "../services/auth.api";
 import { AuthContext } from "../context/auth.context";
+import { useContext,  } from "react";
+import {  Loginapi, Logoutapi, register } from "../services/auth.api";
 
-const useAuth = () => {
-    const { user, loading, setUser, setLoading } = useContext(AuthContext);
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  const { user, setuser, loading, setloading } = context;
 
-    const handleRegister = async (credentials) => {
-        setLoading(true);
-        try {
-            const response = await registerApi(credentials);
-            // Login response only carries a token; hydrate the real profile
-            // so `user` has a consistent shape (name/email) everywhere.
-            const profile = await getmeApi();
-            setUser(profile);
-            return profile;
-        } finally {
-            setLoading(false);
-        }
-    };
+  
+  const handlelogin = async ({ email, password }) => {
+    setloading(true);
+    try {
+      const response = await Loginapi({ email, password });
+      setuser(response);
+      setloading(false);
+      return response
+    } catch (e) {
+      console.log(e);
+    }
+  };
+  const handleRegister = async ({ email, password, username }) => {
+    setloading(true);
+    try {
+      const reponse = await register({ email, password, username });
+      setuser(reponse.message);
+    } catch (e) {
+      console.log(e);
+    } finally {
+      setloading(false);
+    }
+  };
 
-    const handleLogin = async (credentials) => {
-        setLoading(true);
-        try {
-            await loginApi(credentials);
-            // Login response only carries a token; hydrate the real profile
-            // so `user` has a consistent shape (name/email) everywhere.
-            const profile = await getmeApi();
-            setUser(profile);
-            return profile;
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleLogout = async () => {
-        setLoading(true);
-        try {
-            await logoutApi();
-            setUser(null);
-        } catch (error) {
-            console.error("Error logging out user:", error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    return { user, loading, handleRegister, handleLogin, handleLogout };
+  const handlelogout = async () => {
+    setloading(true);
+    const reponse = await Logoutapi();
+    setuser(null);
+    setloading(false);
+  };
+  
+  
+  return {
+    user,
+    loading,
+    handlelogin,
+    handleRegister,
+    handlelogout,
+  };
 };
-
-export default useAuth;
