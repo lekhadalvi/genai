@@ -1,5 +1,5 @@
 import { AuthContext } from "../context/auth.context";
-import { useContext,  } from "react";
+import { useContext } from "react";
 import {  Loginapi, Logoutapi, register } from "../services/auth.api";
 
 export const useAuth = () => {
@@ -32,7 +32,7 @@ export const useAuth = () => {
 
   const handlelogout = async () => {
     setloading(true);
-    const reponse = await Logoutapi();
+    await Logoutapi();
     setuser(null);
     setloading(false);
   };
