@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { InterviewContext } from "../context/InterviewContext";
-import { generateInterviewReport } from "../services/interview.api";
+import { generateInterviewReport, getAllInterviewReport, getInterviewReportByID } from "../services/interview.api";
 
 
 
@@ -23,6 +23,34 @@ export const useInterview = () => {
         }
     };
 
+    const getReportById =async({interviewId})=>{
+        setLoading(true);
+        setError(null);
+        try {
+            const response = await getInterviewReportByID({interviewId});
+            setReport(response);
+            return response;
+        } catch (error) {
+            setError(error);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const getAllReports =async()=>{
+        setLoading(true);
+        setError(null);
+        try {
+            const response = await getAllInterviewReport();
+            setReports(response)
+            return response;
+        } catch (error) {
+            setError(error);        
+        } 
+            finally {
+            setLoading(false);
+        }
+    }
 
     return {
         error,
@@ -33,6 +61,8 @@ export const useInterview = () => {
         setReport,
         reports,
         setReports,
-        generateReport
+        generateReport,
+        getReportById,
+        getAllReports
     }
 }
