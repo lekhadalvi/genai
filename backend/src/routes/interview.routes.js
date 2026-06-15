@@ -6,7 +6,7 @@ const { generatereport, getAllReports, getSingleReport } = require("../controlle
 
 const interviewRouter = Router();
 
-interviewRouter.post("/",authMiddleware,upload.single("resume"),generateInterviewReport);
+interviewRouter.post("/",authMiddleware,upload.single("resume"),generatereport);
 interviewRouter.get("/report/:id",authMiddleware,getSingleReport);
 interviewRouter.get("/reports",authMiddleware,getAllReports);
 
