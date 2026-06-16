@@ -3,6 +3,19 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/user.model");
 const Blacklist = require("../models/blacklist.models");
 
+const isProd = process.env.NODE_ENV === "production";
+
+// Explicit cookie attributes so the token cookie is reliably stored and sent
+// back on cross-origin XHR. In production (https, possibly cross-site) we need
+// SameSite=None + Secure; in dev (http) those would prevent the cookie from
+// being stored, so fall back to Lax without Secure.
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? "none" : "lax",
+  maxAge: 60 * 60 * 1000, // 1h, matches JWT expiry
+};
+
 
 
 const registerController = async (req, res) => {
@@ -32,7 +45,7 @@ const registerController = async (req, res) => {
       { expiresIn: "1h" },
     );
 
-    res.cookie("token", token);
+    res.cookie("token", token, cookieOptions);
     res.status(201).json({
       message: "user registered successfully",
       token,
@@ -67,7 +80,7 @@ const loginController = async (req, res) => {
       { expiresIn: "1h" },
     );
 
-    res.cookie("token", token);
+    res.cookie("token", token, cookieOptions);
     res.status(200).json({
       message: "user logged in successfully",
       token,
@@ -84,7 +97,11 @@ const logoutController =async(req,res)=>{
     if(token){
       const blacklist_token = await Blacklist.create({token})
     }
-    res.clearCookie("token")
+    res.clearCookie("token", {
+      httpOnly: cookieOptions.httpOnly,
+      secure: cookieOptions.secure,
+      sameSite: cookieOptions.sameSite,
+    })
     return res.status(200).json({message:"logout sucessfull"})
   } catch (error) {
     return res.status(500).json({message:"internal server error",error: error.message})
@@ -100,6 +117,9 @@ const logoutController =async(req,res)=>{
 
     }
     const findUser = await User.findById(user);
+    if(!findUser){
+       return res.status(404).json({message:"user not found"})
+    }
     return res.status(200).json({message:"user found",
       user : findUser._id,
       name : findUser.username,
