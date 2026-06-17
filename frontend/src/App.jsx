@@ -2,8 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '../features/auth/context/auth.context'
 
 import Home from '../features/auth/pages/Home'
-import Login from '../features/auth/pages/Login'
-import Signup from '../features/auth/pages/Signup'
+import Auth from '../features/auth/pages/Auth'
 import Protected from './components/Protected'
 import PublicOnly from './components/PublicOnly'
 import Interview from '../features/interview/page/Interview'
@@ -13,8 +12,8 @@ function App() {
     <AuthProvider>
       <Routes>
         <Route element={<PublicOnly />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
+          <Route path="/login" element={<Auth />} />
+          <Route path="/signup" element={<Auth />} />
         </Route>
         <Route element={<Protected />}>
           <Route path="/" element={<Home />} />

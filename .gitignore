@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# package manifests (managed separately, not pushed)
+package.json
+package-lock.json
+
+# env
+.env
+.env.*
+!.env.example
+
+# build output
+dist/
+build/
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.DS_Store
+.vscode/
