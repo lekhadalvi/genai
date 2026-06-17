@@ -11,7 +11,7 @@ import {  loginApi, logoutApi,  registerApi } from "../services/auth.api";
     setLoading(true);
     try {
       const response = await loginApi({ email, password });
-      setUser(response);
+      setUser(response.user);
       setLoading(false);
       return response
     } catch (e) {

@@ -1,7 +1,8 @@
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import useAuth from '../hooks/auth.hooks'
+import Logo from '../../../src/components/Logo'
 
 const MailIcon = (props) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
@@ -32,18 +33,19 @@ export const TrendIcon = (props) => (
   </svg>
 )
 
+  const bars = [40, 65, 55, 90, 105]
+
+
 const inputClass =
-  'w-full rounded-lg border border-slate-200 bg-slate-50 py-3 pl-11 pr-3 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500'
+  'w-full rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500'
+
 const labelClass =
-  'block text-xs font-semibold tracking-wider text-slate-500 uppercase mb-2'
+  'block text-xs font-semibold tracking-wider text-slate-500 uppercase mb-1'
 
 const Auth = () => {
   const { handleLogin, handleRegister, loading } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
-  const [mode, setMode] = useState(
-    location.pathname === '/signup' ? 'signup' : 'login'
-  ) // 'login' | 'signup'
+  const [mode, setMode] = useState('login') // 'login' | 'signup'
   const [serverError, setServerError] = useState('')
   const {
     register,
@@ -80,22 +82,22 @@ const Auth = () => {
   }
 
   return (
-    <div className="h-screen overflow-hidden flex bg-slate-50 text-slate-900">
+    <div className=" flex bg-slate-50 text-slate-900">
       {/* ---------- Left: form ---------- */}
       <div className="w-full lg:w-3/5 flex flex-col justify-center px-6 sm:px-10 lg:px-20 py-8 overflow-y-auto">
         <div className="mb-10">
           <div className="flex flex-row items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-[#0F172A] text-teal-400 flex items-center justify-center shrink-0">
-              <TrendIcon className="w-6 h-6" />
+            <div className="w-8 h-8 rounded-xl bg-[#0F172A] text-teal-400 flex items-center justify-center shrink-0">
+              <TrendIcon className="w-4 h-4" />
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900!">SkillGrowth</h1>
+            <Logo/>
           </div>
-          <p className="mt-2 text-slate-500">Precision mapping for career trajectory.</p>
+          <p className="mt-2 text-slate-500 mr-3">Precision mapping for career trajectory.</p>
         </div>
 
         <div className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-sm p-8 sm:p-10">
           {/* ---------- Toggle ---------- */}
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 mb-8">
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 mb-4">
             <button
               type="button"
               onClick={() => switchMode('login')}
@@ -222,7 +224,7 @@ const Auth = () => {
           Scale your team's potential with data-driven insights.
         </h2>
 
-        <div className="mt-10 space-y-7">
+        <div className="mt-10 space-y-7 mb-10">
           <div className="flex gap-4">
             <TrendIcon className="w-6 h-6 shrink-0 text-teal-400" />
             <div>
@@ -238,9 +240,37 @@ const Auth = () => {
             </div>
           </div>
         </div>
+
+        <div className=" rounded-2xl border border-slate-600 bg-[#0F172A] p-4 shadow-lg">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
+          Average Team Progress
+        </h3>
+
+        <span className="text-md font-bold text-[#8CF5E6]">
+          +12.4% MoM
+        </span>
+      </div>
+
+      <div className="mt-8 flex h-32 items-end gap-1">
+        {bars.map((height, index) => (
+          <div
+            key={index}
+            className="flex-1 rounded-t-sm"
+            style={{
+              height: `${height}%`,
+              background:
+                index === bars.length - 1
+                  ? '#08776F'
+                  : '#114A5A',
+            }}
+          />
+        ))}
+      </div>
+    </div>
       </div>
     </div>
   )
 }
 
-export default Auth
+export default Auth;
