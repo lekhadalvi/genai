@@ -37,14 +37,15 @@ const Navbar = () => {
   }, [])
 
   return (
-    <nav className="shadow-xl bg-white border-b border-gray-100">
+    <nav className="relative z-50 shadow-xl bg-white">
       <div className=" mx-auto px-4 py-3 flex items-center justify-between">
         
-        <Link to="/" className="flex items-center">
+    <div className='flex flex-row '>
+            <Link to="/" className="flex items-center">
           <Logo />
         </Link>
 
-        <div className="flex items-center space-x-6">
+        <div className="flex items-center space-x-6 px-10">
           <NavLink 
             to="/" 
             className={({ isActive }) => 
@@ -59,9 +60,18 @@ const Navbar = () => {
               `text-sm font-medium ${isActive ? 'text-[#006960] border-b border-[#006960]' : 'text-gray-600 hover:text-black'}`
             }
           >
-            Interview
+            Report
           </NavLink>
-
+           <NavLink 
+            to="/reports" 
+            className={({ isActive }) => 
+              `text-sm font-medium ${isActive ? 'text-[#006960] border-b border-[#006960]' : 'text-gray-600 hover:text-black'}`
+            }
+          >
+            Plans
+          </NavLink>
+</div>
+    </div>
  {user ? (
             /* Added 'relative' class and 'ref' targeting down below */
             <div className="relative" ref={dropdownRef}>
@@ -101,7 +111,7 @@ const Navbar = () => {
               Login
             </Link>
           )}
-        </div>
+        
       </div>
     </nav>
   )

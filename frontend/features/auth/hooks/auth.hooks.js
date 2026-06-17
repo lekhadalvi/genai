@@ -1,6 +1,6 @@
 import { AuthContext } from "../context/auth.context";
 import { useContext } from "react";
-import {  loginApi, logoutApi,  registerApi } from "../services/auth.api";
+import { getmeApi, loginApi, logoutApi, registerApi } from "../services/auth.api";
 
  const useAuth = () => {
   const context = useContext(AuthContext);
@@ -11,20 +11,25 @@ import {  loginApi, logoutApi,  registerApi } from "../services/auth.api";
     setLoading(true);
     try {
       const response = await loginApi({ email, password });
-      setUser(response.user);
-      setLoading(false);
-      return response
+      const me = await getmeApi();
+      setUser(me);
+      return response;
     } catch (e) {
-      console.log(e);
+      // Re-throw so the caller (Auth page) can show the error message
+      throw new Error(e?.response?.data?.message || "Login failed", { cause: e });
+    } finally {
+      setLoading(false);
     }
   };
   const handleRegister = async ({ email, password, username }) => {
     setLoading(true);
     try {
       const response = await registerApi({ email, password, username });
-      setUser(response.message);
+      const me = await getmeApi();
+      setUser(me);
+      return response;
     } catch (e) {
-      console.log(e);
+      throw new Error(e?.response?.data?.message || "Could not create account", { cause: e });
     } finally {
       setLoading(false);
     }

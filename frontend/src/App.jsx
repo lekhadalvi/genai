@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '../features/auth/context/auth.context'
 
 import Home from '../features/auth/pages/Home'
@@ -7,6 +7,8 @@ import Protected from './components/Protected'
 import PublicOnly from './components/PublicOnly'
 import Interview from '../features/interview/page/Interview'
 import Layout from './components/Layout'
+import Reports from '../features/interview/page/Reports'
+import Dashboard from '../features/interview/page/Dashboard'
 
 function App() {
   return (
@@ -23,8 +25,11 @@ function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
             <Route path="/interview" element={<Interview />} />
+            <Route path="/reports" element={<Reports/>} />
+            <Route path="/report" element={<Dashboard/>} />
           </Route>
         </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>
   )
