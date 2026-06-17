@@ -1,7 +1,273 @@
-const Interview = () => {
-  return (
-    <div>Interview</div>
-  )
-}
+import { ChartColumn, FileText, Upload } from "lucide-react";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-export default Interview
+// Upload Icon
+const UploadIcon = () => (
+  <svg
+    className="w-8 h-8 text-slate-400 mb-2"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+    />
+  </svg>
+);
+
+const Interview = () => {
+  const navigate = useNavigate();
+  const reports = [
+    {
+      id: 1,
+      role: "Senior Product Designer",
+      company: "Google • San Francisco, CA",
+      score: 85,
+      tags: ["UX Research", "Strategy"],
+    },
+    {
+      id: 2,
+      role: "Technical Lead",
+      company: "Stripe • Remote",
+      score: 62,
+      tags: ["Cloud Arch", "Critical Gap"],
+    },
+    {
+      id: 3,
+      role: "Staff Frontend Engineer",
+      company: "Airbnb • Seattle, WA",
+      score: 95,
+      tags: ["React", "Design Sys"],
+    },
+  ];
+const [resume, setResume] = useState(null);
+const handleFileChange = (e) => {
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  if (file.type !== "application/pdf") {
+    alert("Please upload a PDF file");
+    return;
+  }
+
+  setResume(file);
+};
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] p-8">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-slate-900">
+          Interview Intelligence
+        </h1>
+
+        <p className="mt-2 text-slate-500 max-w-2xl">
+          Objective, data-driven readiness assessment for your next career move.
+          Upload your materials to generate a custom competency matrix.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-12 gap-8">
+        {/* LEFT SIDE */}
+        <div className="col-span-8">
+          <div className="bg-white rounded-2xl  p-6 shadow-sm">
+            <div className="flex flex-row items-center gap-3 border-b border-slate-400 pb-4 mb-6">
+  <ChartColumn size={30} color="#006960" />
+  
+  <h2 className="text-xl font-bold text-slate-900">
+    New Readiness Scan
+  </h2>
+</div>
+
+            {/* Upload */}
+      <div className="mb-6">
+  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+    Professional Resume (PDF)
+  </label>
+
+  <label
+    htmlFor="resume-upload"
+    className="h-44 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center cursor-pointer hover:bg-slate-100 transition"
+  >
+    {resume ? (
+      <div className="flex flex-col items-center">
+        <div className="w-14 h-14 rounded-lg bg-red-100 flex items-center justify-center mb-3">
+          <FileText size={28} className="text-red-600" />
+        </div>
+
+        <p className="font-medium text-slate-700 max-w-xs text-center break-all">
+          {resume.name}
+        </p>
+
+        <p className="text-xs text-green-600 mt-1">
+          PDF uploaded successfully
+        </p>
+      </div>
+    ) : (
+      <>
+        <Upload size={32} className="text-slate-400 mb-3" />
+
+        <p className="text-slate-600">
+          Drag and drop or
+          <span className="text-teal-600 font-medium ml-1">
+            browse files
+          </span>
+        </p>
+
+        <p className="text-xs text-slate-400 mt-1">
+          Maximum file size: 10MB
+        </p>
+      </>
+    )}
+  </label>
+
+  <input
+    id="resume-upload"
+    type="file"
+    accept=".pdf"
+    className="hidden"
+    onChange={handleFileChange}
+  />
+</div>
+            {/* Job Description */}
+            <div className="mb-6">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+                Job Description
+              </label>
+
+              <textarea
+                rows={5}
+                placeholder="Paste the complete job requirements here..."
+                className="w-full border border-slate-200 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+
+            {/* Career Context */}
+            <div className="mb-6">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
+               Self Description
+              </label>
+
+            <textarea
+                rows={5}
+                placeholder="Paste the complete job requirements here..."
+                className="w-full border border-slate-200 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+
+            <div className="flex justify-end">
+              <button  onClick={() => navigate("/report")} className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl font-medium">
+                Generate Assessment →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT SIDE */}
+        <div className="col-span-4">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-bold text-slate-900">
+              Recent Reports
+            </h2>
+
+            <button className="text-teal-600 text-sm font-medium">
+              View All ↗
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {reports.map((report) => {
+              const radius = 22;
+              const circumference = 2 * Math.PI * radius;
+              const offset =
+                circumference -
+                (report.score / 100) * circumference;
+
+              return (
+                <div
+                  key={report.id}
+                  className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md transition"
+                >
+                  <div className="flex gap-4">
+                    {/* Progress Circle */}
+                    <div className="relative w-14 h-14 flex-shrink-0">
+                      <svg className="w-14 h-14 -rotate-90">
+                        <circle
+                          cx="28"
+                          cy="28"
+                          r={radius}
+                          stroke="#E2E8F0"
+                          strokeWidth="4"
+                          fill="none"
+                        />
+
+                        <circle
+                          cx="28"
+                          cy="28"
+                          r={radius}
+                          stroke="#0F766E"
+                          strokeWidth="4"
+                          fill="none"
+                          strokeLinecap="round"
+                          strokeDasharray={circumference}
+                          strokeDashoffset={offset}
+                        />
+                      </svg>
+
+                      <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-700">
+                        {report.score}%
+                      </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-slate-900">
+                        {report.role}
+                      </h3>
+
+                      <p className="text-sm text-slate-500">
+                        {report.company}
+                      </p>
+
+                      <div className="flex flex-wrap gap-2 mt-3">
+                        {report.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="bg-slate-100 text-slate-600 text-[10px] uppercase font-semibold px-2 py-1 rounded"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Insight Card */}
+            <div className="bg-[#0F172A] rounded-xl p-5 text-white shadow-sm">
+              <h3 className="font-semibold mb-3">
+                Pro Insight
+              </h3>
+
+              <p className="text-slate-300 text-sm leading-6">
+                Users who include a personal career summary see
+                <span className="text-white font-semibold">
+                  {" "}12% more accurate{" "}
+                </span>
+                interview simulations.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Interview;
