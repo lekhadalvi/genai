@@ -45,34 +45,7 @@ const Reports = () => {
 
   const tabs = ['Technical', 'Behavioral', 'Prep Plan'];
 
-  const questions = [
-    {
-      id: 1,
-      title: 'Explain data fetching and rendering strategies in Next.js (SSR, SSG, ISR, CSR)...',
-      fullTitle: 'Explain the different data fetching and rendering strategies available in Next.js (SSR, SSG, ISR, CSR). When would you choose one over the other?',
-      whyAsking: "To assess the candidate's understanding of Next.js performance optimizations, SEO implications, and ability to make informed architectural decisions based on project requirements.",
-      howToAnswer: (
-        <>
-          <p className="mb-3">
-            Discuss <strong className="text-slate-900 font-bold">Server-Side Rendering (SSR)</strong> for dynamic, frequently updated data and SEO; <strong className="text-slate-900 font-bold">Static Site Generation (SSG)</strong> for static content with high performance and security.
-          </p>
-          <p className="mb-3">
-            <strong className="text-slate-900 font-bold">Incremental Static Regeneration (ISR)</strong> acts as a hybrid for frequently updated static content, while <strong className="text-slate-900 font-bold">Client-Side Rendering (CSR)</strong> is ideal for highly interactive, user-specific content behind authentication.
-          </p>
-          <p>
-            Provide specific use cases for each and how they impact user experience and load times (LCP, CLS metrics).
-          </p>
-        </>
-      )
-    },
-    {
-      id: 2,
-      title: 'Redux vs TanStack Query: Scenarios for choosing one over the other...',
-      fullTitle: 'Redux vs TanStack Query: What are the primary trade-offs and specific scenarios for choosing state management over server cache systems?',
-      whyAsking: "To evaluate state classification mastery, separating client-only user state from remote data caching strategies.",
-      howToAnswer: <p>Contrast global client UI state (Redux) with server state synchronization, loading flags, and automated background revalidation (TanStack Query).</p>
-    }
-  ];
+  
 
   const currentQuestionData = questions.find(q => q.id === selectedQuestion) || questions[0];
 

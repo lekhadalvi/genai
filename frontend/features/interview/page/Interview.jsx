@@ -1,6 +1,8 @@
 import { ChartColumn, FileText, Upload } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { generateInterviewReport, getAllInterviewReport } from "../services/interview.api";
 
 // Upload Icon
@@ -58,12 +60,12 @@ const handleFileChange = (e) => {
 const handleGenerateAssessment = async () => {
   try {
     if (!resume) {
-      alert("Please upload a resume");
+      toast.error("Please upload a resume");
       return;
     }
 
     if (!jobDescription.trim()) {
-      alert("Please enter Job Description");
+      toast.error("Please enter Job Description");
       return;
     }
 
@@ -84,7 +86,7 @@ const handleGenerateAssessment = async () => {
 
   } catch (error) {
     console.error(error);
-    alert("Failed to generate report");
+    toast.error("Failed to generate report");
   } finally {
     setLoading(false);
   }
