@@ -1,6 +1,7 @@
 import { ChartColumn, FileText, Upload } from "lucide-react";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { generateInterviewReport } from "../services/interview.api";
 
 // Upload Icon
 const UploadIcon = () => (
@@ -21,29 +22,10 @@ const UploadIcon = () => (
 
 const Interview = () => {
   const navigate = useNavigate();
-  const reports = [
-    {
-      id: 1,
-      role: "Senior Product Designer",
-      company: "Google • San Francisco, CA",
-      score: 85,
-      tags: ["UX Research", "Strategy"],
-    },
-    {
-      id: 2,
-      role: "Technical Lead",
-      company: "Stripe • Remote",
-      score: 62,
-      tags: ["Cloud Arch", "Critical Gap"],
-    },
-    {
-      id: 3,
-      role: "Staff Frontend Engineer",
-      company: "Airbnb • Seattle, WA",
-      score: 95,
-      tags: ["React", "Design Sys"],
-    },
-  ];
+  const [reports, setReports] = useState([]);
+  const[selfDescription,setSelfDescription]=useState("")
+  const[jobDescription,setJobDescription]=useState("")
+  const [loading,setLoading]=useState(false)
 const [resume, setResume] = useState(null);
 const handleFileChange = (e) => {
   const file = e.target.files[0];
@@ -56,6 +38,40 @@ const handleFileChange = (e) => {
   }
 
   setResume(file);
+};
+const handleGenerateAssessment = async () => {
+  try {
+    if (!resume) {
+      alert("Please upload a resume");
+      return;
+    }
+
+    if (!jobDescription.trim()) {
+      alert("Please enter Job Description");
+      return;
+    }
+
+    setLoading(true);
+
+    const response = await generateInterviewReport({
+      resume,
+      selfDescription,
+      jobDescription,
+    });
+
+    const reportId = response.interviewReportId || response.storedata?._id || response.storedata?.id;
+    if (!reportId) {
+      throw new Error("Interview report ID not returned from server");
+    }
+
+    navigate(`/report/${reportId}`);
+
+  } catch (error) {
+    console.error(error);
+    alert("Failed to generate report");
+  } finally {
+    setLoading(false);
+  }
 };
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-8">
@@ -143,6 +159,8 @@ const handleFileChange = (e) => {
                 rows={5}
                 placeholder="Paste the complete job requirements here..."
                 className="w-full border border-slate-200 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              value={jobDescription}
+              onChange={(e)=>setJobDescription(e.target.value)}
               />
             </div>
 
@@ -156,11 +174,13 @@ const handleFileChange = (e) => {
                 rows={5}
                 placeholder="Paste the complete job requirements here..."
                 className="w-full border border-slate-200 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-teal-500"
+               value={selfDescription}
+              onChange={(e)=>setSelfDescription(e.target.value)}
               />
             </div>
 
             <div className="flex justify-end">
-              <button  onClick={() => navigate("/report")} className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl font-medium">
+              <button  onClick={handleGenerateAssessment} className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl font-medium">
                 Generate Assessment →
               </button>
             </div>

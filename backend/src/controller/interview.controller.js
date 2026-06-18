@@ -63,7 +63,11 @@ const generatereport = async (req, res) => {
       user: req.user?.id,
       ...report,
     });
-    return res.status(200).json({ message: "report created", storedata });
+    return res.status(200).json({
+      message: "report created",
+      storedata,
+      interviewReportId: storedata._id,
+    });
   } catch (err) {
     console.error("Error in generating interview report:", err);
     const status = err?.status === 503 ? 503 : 500;
@@ -78,7 +82,7 @@ const getSingleReport = async (req, res) => {
     const {id} = req.params;
     const userid = req.user.id;
 
-    const report = await Interview.findOne({_id:id,user:user.id});
+    const report = await Interview.findOne({_id:id,user:userid});
     return res.status(200).json({message:"report fetched",report});
   }
   catch(err){
@@ -87,16 +91,14 @@ const getSingleReport = async (req, res) => {
 }
 
 const getAllReports = async(req,res)=>{
-try {
-  const {id} = req.params.id
-const userid = req.user.id
-const report = await Interview.find({user :userid})
-.sort({createAt:-1})
-.select("-resume -selfDescription");
-return res.status(200).json({message:"reports fetched",report});
-} catch (error) {
-  return res.status(500).json({message:"Failed to fetch reports"});
-}
-
+  try {
+    const userid = req.user.id;
+    const report = await Interview.find({user :userid})
+      .sort({createdAt:-1})
+      .select("-resume -selfDescription");
+    return res.status(200).json({message:"reports fetched",report});
+  } catch (error) {
+    return res.status(500).json({message:"Failed to fetch reports"});
+  }
 }
 module.exports = { generatereport, getSingleReport, getAllReports };

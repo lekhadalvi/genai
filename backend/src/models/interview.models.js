@@ -15,12 +15,28 @@ const generalQuestionSchema = new mongoose.Schema({
 }, { _id: false });
 
 const technicalquestionSchema = new mongoose.Schema({
-    technicalquestion: [generalQuestionSchema]
-})
+    question: {
+       ...lekha("question")
+    },
+    intention: {
+        ...lekha("intention")
+    },
+    answer: {
+        ...lekha("answer")
+    }
+}, { _id: false })
 
 const behaviouralquestionSchema = new mongoose.Schema({
-    behaviouralquestion: [generalQuestionSchema]
-})
+    question: {
+       ...lekha("question")
+    },
+    intention: {
+        ...lekha("intention")
+    },
+    answer: {
+        ...lekha("answer")
+    }
+}, { _id: false })
 
 const skillGapSchema = new mongoose.Schema({
     skill: {
@@ -48,7 +64,7 @@ const interviewSchema = new mongoose.Schema({
     title: {
         type: String,
     },
-    matchingScore: {
+    matchScore: {
         type: Number,
         min: 0,
         max: 100
@@ -59,17 +75,17 @@ const interviewSchema = new mongoose.Schema({
     jobDescription: {
         ...lekha("job description")
     },
-    selfdescription: {
+    selfDescription: {
         ...lekha("self description")
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User'
     },
-    behaviouralquestions: [behaviouralquestionSchema],
-    technicalquestions: [technicalquestionSchema],
-    skillgaps: [skillGapSchema],
-    preparationplan: [preparationPlanSchema]
+    behavioralQuestions: [behaviouralquestionSchema],
+    technicalQuestions: [technicalquestionSchema],
+    skillGaps: [skillGapSchema],
+    preparationPlan: [preparationPlanSchema]
 
 },{timestamps: true}
 )

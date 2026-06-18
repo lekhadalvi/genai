@@ -26,7 +26,7 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/interview" element={<Interview />} />
             <Route path="/reports" element={<Reports/>} />
-            <Route path="/report" element={<Dashboard/>} />
+            <Route path="/report/:id" element={<Dashboard/>} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

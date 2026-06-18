@@ -1,12 +1,12 @@
 import { api } from "../../api";
 
 
-export const generateInterviewReport = async({resume,selfDescription,Jobdescription})=>{
+export const generateInterviewReport = async({resume,selfDescription,jobDescription})=>{
  
         const formData = new FormData();
         formData.append("resume",resume);
         formData.append("selfDescription",selfDescription);
-        formData.append("Jobdescription",Jobdescription);
+        formData.append("jobDescription",jobDescription);
         const response = await api.post("/interview", formData);
         return response.data;
     

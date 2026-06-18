@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 // Import useNavigate for handling the card redirect actions
 import { useNavigate } from 'react-router-dom';
+import { getAllInterviewReport } from '../services/interview.api';
 
 // ==========================================
 // CUSTOM SVG ICONS
@@ -46,48 +47,39 @@ const SparklesIcon = () => (
 // ==========================================
 const Reports = () => {
   const navigate = useNavigate();
+  const [reports, setReports] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('Technical');
   const [selectedQuestion, setSelectedQuestion] = useState(1);
 
   // Configuration for matching radial rings
-  const radius = 22; 
+  const radius = 22;
   const circumference = 2 * Math.PI * radius;
 
-  // Mock array displaying 4 report scan elements
-  const reportCards = [
-    {
-      id: 1,
-      score: 85,
-      role: "Senior Product Designer",
-      company: "Google",
-      location: "San Francisco, CA",
-      skills: ["UX RESEARCH", "STRATEGY"]
-    },
-    {
-      id: 2,
-      score: 62,
-      role: "Technical Lead",
-      company: "Stripe",
-      location: "Remote",
-      skills: ["CLOUD ARCH", "CRITICAL GAP"]
-    },
-    {
-      id: 3,
-      score: 95,
-      role: "Staff Frontend Engineer",
-      company: "Airbnb",
-      location: "Seattle, WA",
-      skills: ["REACT", "DESIGN SYS"]
-    },
-    {
-      id: 4,
-      score: 84,
-      role: "Principal Systems Architect",
-      company: "Netflix",
-      location: "Los Gatos, CA",
-      skills: ["DISTRIBUTED", "SCALING"]
-    }
-  ];
+  useEffect(() => {
+    const loadReports = async () => {
+      try {
+        const data = await getAllInterviewReport();
+        setReports(data.report || []);
+      } catch (error) {
+        console.error('Failed to load reports', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadReports();
+  }, []);
+
+  const reportCards = reports.map((report) => ({
+    id: report._id || report.id,
+    score: report.matchingScore ?? report.matchScore ?? 0,
+    role: report.title || report.jobDescription || 'Interview Report',
+    company: report.company || 'Unknown Company',
+    location: report.location || 'Remote',
+    skills: (report.skillGaps || []).slice(0, 2).map((gap) => gap.skill.toUpperCase()),
+    raw: report,
+  }));
 
   const tabs = ['Technical', 'Behavioral', 'Prep Plan'];
 
@@ -137,14 +129,23 @@ const Reports = () => {
           </div>
 
           <div className="grid grid-cols-12 gap-4">
-            {reportCards.map((card) => {
-              const strokeOffset = circumference - (card.score / 100) * circumference;
-              return (
-                <div 
-                  key={card.id}
-                  onClick={() => navigate('/report')}
-                  className="col-span-12 sm:col-span-6 lg:col-span-3 bg-white border border-slate-100 rounded-xl p-4 shadow-2xs hover:shadow-md hover:border-slate-200 transition-all cursor-pointer flex items-center gap-4 group relative"
-                >
+            {loading ? (
+              <div className="col-span-12 text-center text-sm text-slate-500 py-10">
+                Loading reports...
+              </div>
+            ) : reportCards.length === 0 ? (
+              <div className="col-span-12 text-center text-sm text-slate-500 py-10">
+                No reports found. Generate a new assessment to see your latest reports.
+              </div>
+            ) : (
+              reportCards.map((card) => {
+                const strokeOffset = circumference - (card.score / 100) * circumference;
+                return (
+                  <div
+                    key={card.id}
+                    onClick={() => navigate(`/report/${card.id}`)}
+                    className="col-span-12 sm:col-span-6 lg:col-span-3 bg-white border border-slate-100 rounded-xl p-4 shadow-2xs hover:shadow-md hover:border-slate-200 transition-all cursor-pointer flex items-center gap-4 group relative"
+                  >
                   {/* Circular Score Dial Mini */}
                   <div className="relative w-14 h-14 flex items-center justify-center flex-shrink-0">
                     <svg className="w-full h-full transform -rotate-90">
