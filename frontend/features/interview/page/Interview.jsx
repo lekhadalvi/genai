@@ -1,7 +1,7 @@
 import { ChartColumn, FileText, Upload } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { generateInterviewReport } from "../services/interview.api";
+import { generateInterviewReport, getAllInterviewReport } from "../services/interview.api";
 
 // Upload Icon
 const UploadIcon = () => (
@@ -26,7 +26,23 @@ const Interview = () => {
   const[selfDescription,setSelfDescription]=useState("")
   const[jobDescription,setJobDescription]=useState("")
   const [loading,setLoading]=useState(false)
-const [resume, setResume] = useState(null);
+  const [recentLoading, setRecentLoading] = useState(true);
+  const [resume, setResume] = useState(null);
+
+  useEffect(() => {
+    const loadRecentReports = async () => {
+      try {
+        const data = await getAllInterviewReport();
+        setReports(data.report || []);
+      } catch (error) {
+        console.error("Failed to load recent reports", error);
+      } finally {
+        setRecentLoading(false);
+      }
+    };
+
+    loadRecentReports();
+  }, []);
 const handleFileChange = (e) => {
   const file = e.target.files[0];
 
@@ -194,24 +210,39 @@ const handleGenerateAssessment = async () => {
               Recent Reports
             </h2>
 
-            <button className="text-teal-600 text-sm font-medium">
+            <button
+              className="text-teal-600 text-sm font-medium"
+              onClick={() => navigate('/reports')}
+            >
               View All ↗
             </button>
           </div>
 
           <div className="space-y-4">
-            {reports.map((report) => {
-              const radius = 22;
-              const circumference = 2 * Math.PI * radius;
-              const offset =
-                circumference -
-                (report.score / 100) * circumference;
+            {recentLoading ? (
+              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-sm text-slate-500">
+                Loading recent reports...
+              </div>
+            ) : reports.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-sm text-slate-500">
+                No reports found. Generate a scan to see recent reports here.
+              </div>
+            ) : (
+              reports.slice(0, 4).map((report) => {
+                const score = report.matchScore ?? report.score ?? 0;
+                const title = report.title || report.jobDescription || 'Interview Report';
+                const company = report.company || 'Unknown Company';
+                const tags = (report.skillGaps || []).slice(0, 2).map((gap) => gap.skill.toUpperCase());
+                const radius = 22;
+                const circumference = 2 * Math.PI * radius;
+                const offset = circumference - (score / 100) * circumference;
 
-              return (
-                <div
-                  key={report.id}
-                  className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md transition"
-                >
+                return (
+                  <div
+                    key={report._id || report.id}
+                    onClick={() => navigate(`/report/${report._id || report.id}`)}
+                    className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer"
+                  >
                   <div className="flex gap-4">
                     {/* Progress Circle */}
                     <div className="relative w-14 h-14 flex-shrink-0">
@@ -254,14 +285,20 @@ const handleGenerateAssessment = async () => {
                       </p>
 
                       <div className="flex flex-wrap gap-2 mt-3">
-                        {report.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="bg-slate-100 text-slate-600 text-[10px] uppercase font-semibold px-2 py-1 rounded"
-                          >
-                            {tag}
+                        {tags.length > 0 ? (
+                          tags.map((tag) => (
+                            <span
+                              key={tag}
+                              className="bg-slate-100 text-slate-600 text-[10px] uppercase font-semibold px-2 py-1 rounded"
+                            >
+                              {tag}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="bg-slate-100 text-slate-500 text-[10px] uppercase font-semibold px-2 py-1 rounded">
+                            No highlights available
                           </span>
-                        ))}
+                        )}
                       </div>
                     </div>
                   </div>

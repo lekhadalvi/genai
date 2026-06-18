@@ -3,52 +3,11 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAllInterviewReport } from '../services/interview.api';
 
-// ==========================================
-// CUSTOM SVG ICONS
-// ==========================================
-const BrainIcon = () => (
-  <svg className="w-5 h-5 text-teal-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-  </svg>
-);
-
-const TerminalIcon = () => (
-  <svg className="w-5 h-5 text-indigo-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-  </svg>
-);
-
-const SearchIcon = () => (
-  <svg className="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-  </svg>
-);
-
-const LightBulbIcon = () => (
-  <svg className="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-  </svg>
-);
-
-const EditIcon = () => (
-  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-  </svg>
-);
-
-const SparklesIcon = () => (
-  <svg className="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-  </svg>
-);
-
-// ==========================================
-// MAIN REPORTS COMPONENT
-// ==========================================
 const Reports = () => {
   const navigate = useNavigate();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showAllReports, setShowAllReports] = useState(false);
   const [activeTab, setActiveTab] = useState('Technical');
   const [selectedQuestion, setSelectedQuestion] = useState(1);
 
@@ -80,6 +39,9 @@ const Reports = () => {
     skills: (report.skillGaps || []).slice(0, 2).map((gap) => gap.skill.toUpperCase()),
     raw: report,
   }));
+
+  const visibleReportCards = showAllReports ? reportCards : reportCards.slice(0, 4);
+  const totalReports = reportCards.length;
 
   const tabs = ['Technical', 'Behavioral', 'Prep Plan'];
 
@@ -124,8 +86,22 @@ const Reports = () => {
             <div>
               <h2 className="text-lg font-bold text-slate-900 tracking-tight">Recent Scan Reports</h2>
               <p className="text-xs text-slate-400 mt-0.5">Select an active intelligence matrix configuration below to view detailed breakdown analysis.</p>
+              {totalReports > 0 && (
+                <p className="text-[10px] text-slate-500 mt-1">
+                  {showAllReports
+                    ? `Showing all ${totalReports} reports.`
+                    : `Showing recent ${Math.min(4, totalReports)} of ${totalReports} reports.`}
+                </p>
+              )}
             </div>
-            <button className="text-teal-700 hover:text-teal-800 font-bold text-xs">View All →</button>
+            {totalReports > 0 && (
+              <button
+                className="text-teal-700 hover:text-teal-800 font-bold text-xs"
+                onClick={() => setShowAllReports(!showAllReports)}
+              >
+                {showAllReports ? 'View Recent' : 'View All'} →
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-12 gap-4">
@@ -138,7 +114,7 @@ const Reports = () => {
                 No reports found. Generate a new assessment to see your latest reports.
               </div>
             ) : (
-              reportCards.map((card) => {
+              visibleReportCards.map((card) => {
                 const strokeOffset = circumference - (card.score / 100) * circumference;
                 return (
                   <div
@@ -184,7 +160,8 @@ const Reports = () => {
                   </div>
                 </div>
               );
-            })}
+            })
+          )}
           </div>
         </div>
 
