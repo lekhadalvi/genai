@@ -1,18 +1,18 @@
 
 const mongoose = require('mongoose');
-const { lekha } = require('../reusecode/reuse');
+const { reuse } = require('../reusecode/reuse');
 
 const userSchema = new mongoose.Schema({
     username: {
-        ...lekha("username")
+        ...reuse("username")
     },
     email: {
-        ...lekha("email"),
+        ...reuse("email"),
         unique: true,
         lowercase: true,
     },
     password: {
-        ...lekha("password")
+        ...reuse("password")
     }
 }, { timestamps: true });
 

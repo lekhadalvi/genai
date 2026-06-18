@@ -1,62 +1,62 @@
 const mongoose = require('mongoose');
-const { lekha } = require('../reusecode/reuse');
+const { reuse } = require('../reusecode/reuse');
 
 const generalQuestionSchema = new mongoose.Schema({
     question: {
-       ...lekha("question")
+       ...reuse("question")
     },
     answer: {
-       ...lekha("answer")
+       ...reuse("answer")
     },
     intention: {
-        ...lekha("intention")
+        ...reuse("intention")
     },
 
 }, { _id: false });
 
 const technicalquestionSchema = new mongoose.Schema({
     question: {
-       ...lekha("question")
+       ...reuse("question")
     },
     intention: {
-        ...lekha("intention")
+        ...reuse("intention")
     },
     answer: {
-        ...lekha("answer")
+        ...reuse("answer")
     }
 }, { _id: false })
 
 const behaviouralquestionSchema = new mongoose.Schema({
     question: {
-       ...lekha("question")
+       ...reuse("question")
     },
     intention: {
-        ...lekha("intention")
+        ...reuse("intention")
     },
     answer: {
-        ...lekha("answer")
+        ...reuse("answer")
     }
 }, { _id: false })
 
 const skillGapSchema = new mongoose.Schema({
     skill: {
-       ...lekha("skill")
+       ...reuse("skill")
     },
     severity: {
-        ...lekha("severity"),
+        ...reuse("severity"),
         enum: ["high", "medium", "low"]
     }
 }, { _id: false })
 
 const preparationPlanSchema = new mongoose.Schema({
     day: {
-        ...lekha("day")
+        ...reuse("day")
     },
     focus: {
-        ...lekha("focus")
+        ...reuse("focus")
     },
     tasks: {
-        ...lekha("tasks")
+        ...reuse("tasks")
     }
 }, { _id: false })
 
@@ -70,13 +70,13 @@ const interviewSchema = new mongoose.Schema({
         max: 100
     },
     resume: {
-        ...lekha("resume")
+        ...reuse("resume")
     },
     jobDescription: {
-        ...lekha("job description")
+        ...reuse("job description")
     },
     selfDescription: {
-        ...lekha("self description")
+        ...reuse("self description")
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,
