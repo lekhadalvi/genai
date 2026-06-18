@@ -1,26 +1,11 @@
 import { ChartColumn, FileText, Upload } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+// import { ToastContainer, toast } from "react-toastify";
+// import "react-toastify/dist/ReactToastify.css";
 import { generateInterviewReport, getAllInterviewReport } from "../services/interview.api";
 
-// Upload Icon
-const UploadIcon = () => (
-  <svg
-    className="w-8 h-8 text-slate-400 mb-2"
-    fill="none"
-    stroke="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={1.5}
-      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-    />
-  </svg>
-);
+// note: using lucide-react `Upload` icon directly in JSX
 
 const Interview = () => {
   const navigate = useNavigate();
@@ -50,8 +35,10 @@ const handleFileChange = (e) => {
 
   if (!file) return;
 
-  if (file.type !== "application/pdf") {
-    toast.error("Please upload a PDF file");
+  // Accept common PDF mime types or filenames ending with .pdf
+  const isPdf = (file.type && file.type.includes("pdf")) || file.name.toLowerCase().endsWith(".pdf");
+  if (!isPdf) {
+  console.error("Please upload a PDF file");
     return;
   }
 
@@ -60,12 +47,12 @@ const handleFileChange = (e) => {
 const handleGenerateAssessment = async () => {
   try {
     if (!resume) {
-      toast.error("Please upload a resume");
+      console.error("Please upload a resume");
       return;
     }
 
     if (!jobDescription.trim()) {
-      toast.error("Please enter Job Description");
+      console.error("Please enter Job Description");
       return;
     }
 
@@ -86,13 +73,14 @@ const handleGenerateAssessment = async () => {
 
   } catch (error) {
     console.error(error);
-    toast.error("Failed to generate report");
+    console.error("Failed to generate report");
   } finally {
     setLoading(false);
   }
 };
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-8">
+      {/* <ToastContainer /> */}
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-slate-900">
@@ -198,8 +186,12 @@ const handleGenerateAssessment = async () => {
             </div>
 
             <div className="flex justify-end">
-              <button  onClick={handleGenerateAssessment} className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl font-medium">
-                Generate Assessment →
+              <button
+                onClick={handleGenerateAssessment}
+                disabled={loading}
+                className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl font-medium disabled:opacity-60"
+              >
+                {loading ? "Generating…" : "Generate Assessment →"}
               </button>
             </div>
           </div>
@@ -272,18 +264,18 @@ const handleGenerateAssessment = async () => {
                       </svg>
 
                       <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-700">
-                        {report.score}%
+                        {score}%
                       </div>
                     </div>
 
                     {/* Content */}
                     <div className="flex-1">
                       <h3 className="font-semibold text-slate-900">
-                        {report.role}
+                        {title}
                       </h3>
 
                       <p className="text-sm text-slate-500">
-                        {report.company}
+                        {company}
                       </p>
 
                       <div className="flex flex-wrap gap-2 mt-3">
@@ -306,7 +298,8 @@ const handleGenerateAssessment = async () => {
                   </div>
                 </div>
               );
-            })}
+            })
+          )}
 
             {/* Insight Card */}
             <div className="bg-[#0F172A] rounded-xl p-5 text-white shadow-sm">

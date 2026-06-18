@@ -7,11 +7,8 @@ export const generateInterviewReport = async({resume,selfDescription,jobDescript
         formData.append("resume",resume);
         formData.append("selfDescription",selfDescription);
         formData.append("jobDescription",jobDescription);
-        const response = await api.post("/interview", formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
+                                // Let axios/browser set the Content-Type with boundary automatically
+                                const response = await api.post("/interview", formData);
         return response.data;
     
 }

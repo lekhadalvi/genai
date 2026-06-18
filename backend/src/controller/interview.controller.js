@@ -17,25 +17,24 @@ const generatereport = async (req, res) => {
       magic,
       looksLikePdf,
     });
+let resume;
 
-    let resume;
-    if (looksLikePdf) {
-      const parser = new pdfParse.PDFParse({ data: new Uint8Array(buf) });
-      try {
-        const parsed = await parser.getText();
-        resume = parsed.text;
-      } catch (parseErr) {
-        console.error("PDF parse failed:", parseErr, "cause:", parseErr?.cause);
-        return res.status(400).json({
-          message:
-            "Could not read the PDF. The file may be corrupted or password-protected.",
-        });
-      } finally {
-        await parser.destroy();
-      }
-    } else {
-      resume = buf.toString("utf8");
-    }
+if (looksLikePdf) {
+  try {
+    const parsed = await pdfParse(buf);
+
+    resume = parsed.text;
+  } catch (parseErr) {
+    console.error("PDF parse failed:", parseErr);
+
+    return res.status(400).json({
+      message:
+        "Could not read the PDF. The file may be corrupted or password-protected.",
+    });
+  }
+} else {
+  resume = buf.toString("utf8");
+}
 
     if (!resume || !resume.trim()) {
       return res.status(400).json({
