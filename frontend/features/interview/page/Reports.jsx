@@ -142,7 +142,7 @@ const Reports = () => {
                       </svg>
 
                       <span className="absolute text-xs font-bold text-slate-900">
-                        {card.score}%
+                        {card.score}% 
                       </span>
                     </div>
 

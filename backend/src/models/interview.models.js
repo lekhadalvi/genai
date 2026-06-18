@@ -56,7 +56,8 @@ const preparationPlanSchema = new mongoose.Schema({
         ...reuse("focus")
     },
     tasks: {
-        ...reuse("tasks")
+        type:[String],
+        required:[true,"tasks is required"]
     }
 }, { _id: false })
 

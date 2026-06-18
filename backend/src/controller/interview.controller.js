@@ -1,6 +1,7 @@
 const pdfParse = require("pdf-parse");
-const { generateInterviewReport } = require("../services/ai.services");
+const { generateInterviewReport } = require("../services/gemini.ai.services");
 const Interview = require("../models/interview.models");
+const generateInterviewReportGroq = require("../services/groq.ai.services");
 
 const generatereport = async (req, res) => {
   try {
@@ -49,7 +50,7 @@ if (looksLikePdf) {
       });
     }
 
-    const report = await generateInterviewReport({
+    const report = await generateInterviewReportGroq({
       resume,
       selfDescription,
       jobDescription,
@@ -71,7 +72,7 @@ if (looksLikePdf) {
     console.error("Error in generating interview report:", err);
     const status = err?.status === 503 ? 503 : 500;
     return res
-      .status(status)
+      .status(400)
       .json({ message: err.message || "Failed to generate report" });
   }
 };

@@ -63,7 +63,7 @@ const handleGenerateAssessment = async () => {
       selfDescription,
       jobDescription,
     });
-
+console.log(response)
     const reportId = response.interviewReportId || response.storedata?._id || response.storedata?.id;
     if (!reportId) {
       throw new Error("Interview report ID not returned from server");

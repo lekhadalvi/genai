@@ -6,14 +6,9 @@ const {
   jobDescription,
   selfDescription,
 } = require("./src/services/temp");
-const { generateInterviewReport } = require("./src/services/ai.services");
 
 connectDB()
-// generateInterviewReport({
-//   resume,
-//   jobDescription,
-//   selfDescription,
-// });
+
 app.listen(process.env.PORT,()=>{
     console.log(`server running on ${process.env.PORT}`)
 })
