@@ -51,7 +51,7 @@ const handleFileChange = (e) => {
   if (!file) return;
 
   if (file.type !== "application/pdf") {
-    alert("Please upload a PDF file");
+    toast.error("Please upload a PDF file");
     return;
   }
 
