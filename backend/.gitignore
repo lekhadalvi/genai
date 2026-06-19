@@ -8,6 +8,3 @@ logs/
 # Environment variables
 .env
 
-#packages
-*package-lock.json
-*package.json 
