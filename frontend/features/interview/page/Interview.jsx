@@ -230,7 +230,7 @@ console.log(response)
                 const radius = 22;
                 const circumference = 2 * Math.PI * radius;
                 const offset = circumference - (score / 100) * circumference;
-
+const score_num = score 
                 return (
                   <div
                     key={report._id || report.id}
@@ -264,7 +264,7 @@ console.log(response)
                       </svg>
 
                       <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-700">
-                        {score}%
+                        { score_num}%
                       </div>
                     </div>
 

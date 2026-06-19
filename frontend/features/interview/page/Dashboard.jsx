@@ -1,30 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getInterviewReportByID } from '../services/interview.api';
+import { SearchIcon, SparklesIcon } from 'lucide-react';
+import { LightBulbIcon } from '../../../src/components/Icons';
 
-const SearchIcon = () => (
-  <svg className="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-  </svg>
-);
 
-const LightBulbIcon = () => (
-  <svg className="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-  </svg>
-);
-
-const EditIcon = () => (
-  <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-  </svg>
-);
-
-const SparklesIcon = () => (
-  <svg className="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-  </svg>
-);
 
 const Dashboard = () => {
   const { id } = useParams();
@@ -33,15 +13,34 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const [selectedQuestion, setSelectedQuestion] = useState(null);
   const [report, setReport] = useState(null);
-
+const [currentDay, setCurrentDay] = useState(0);
+const [completedTasks, setCompletedTasks] = useState({});
   const tabs = ['Technical', 'Behavioral', 'Prep Plan'];
-  
+  const toggleTask = (day, taskIndex) => {
+  setCompletedTasks((prev) => ({
+    ...prev,
+    [`${day}-${taskIndex}`]: !prev[`${day}-${taskIndex}`],
+  }));
+};
+const currentPlan = report?.preparationPlan?.[currentDay];
   const severityMap = {
     low: 30,
     medium: 60,
     high: 90,
   };
+const totalTasks =
+  report?.preparationPlan?.reduce(
+    (acc, day) => acc + day.tasks.length,
+    0
+  ) || 0;
 
+const completedCount =
+  Object.values(completedTasks).filter(Boolean).length;
+
+const progress =
+  totalTasks > 0
+    ? Math.round((completedCount / totalTasks) * 100)
+    : 0;
   const gaps =
     report?.skillGaps?.map((gap) => ({
       title: gap.skill,
@@ -49,12 +48,12 @@ const Dashboard = () => {
       percent: severityMap[gap.severity] || 50,
     })) || [];
 
-  const courses =
-    report?.preparationPlan?.map((item, index) => ({
-      title: `Day ${item.day}: ${item.focus}`,
-      progress: Math.round(((index + 1) / report.preparationPlan.length) * 100),
-      tasks: item.tasks,
-    })) || [];
+  // const courses =
+  //   report?.preparationPlan?.map((item, index) => ({
+  //     title: `Day ${item.day}: ${item.focus}`,
+  //     progress: Math.round(((index + 1) / report.preparationPlan.length) * 100),
+  //     tasks: item.tasks,
+  //   })) || [];
 
   const technicalQuestions =
     report?.technicalQuestions?.map((q, index) => ({
@@ -81,7 +80,7 @@ const Dashboard = () => {
 
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
-  const matchScore = Math.round((report?.matchScore || 0) * 100);
+  const matchScore = Math.round((report?.matchScore || 0) );
   const scoreOffset = circumference - (matchScore / 100) * circumference;
 
   const currentQuestionData =
@@ -131,94 +130,174 @@ const Dashboard = () => {
       <div className="space-y-6">
         
         {/* UPPER ROW - THREE CARDS */}
-        <div className="grid grid-cols-12 gap-6 items-stretch">
-          
-          {/* 1. MATCH SCORE CARD */}
-          <div className="col-span-12 md:col-span-6 lg:col-span-3 bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between items-center text-center">
-            <div className="w-full flex justify-between items-center mb-2">
-              <h3 className="text-sm font-bold text-slate-900 tracking-tight">Match Score</h3>
-              <p className="bg-[#84EFE1]/30 text-teal-950 text-[10px] font-bold px-2 py-0.5 rounded-md">
-                {matchScore >= 80 ? "High Match" : matchScore >= 60 ? "Medium Match" : "Low Match"}
-              </p>
-            </div>
+      <div className="grid grid-cols-12 gap-6 items-stretch">
+  
+  {/* 1. MATCH SCORE CARD */}
+  <div className="col-span-12 md:col-span-6 lg:col-span-3 bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+    {/* Header */}
+    <div className="flex justify-between items-center">
+      <h3 className="text-sm font-bold text-slate-900 tracking-tight">
+        Match Score
+      </h3>
+      <span className="bg-[#E6F4F1] text-teal-800 text-[10px] font-bold px-2.5 py-1 rounded-full">
+        {matchScore >= 80 ? "High Match" : matchScore >= 60 ? "Medium Match" : "Low Match"}
+      </span>
+    </div>
 
-            <div className="relative w-36 h-36 flex items-center justify-center my-3">
-              <svg className="w-full h-full transform -rotate-90">
-                <circle cx="72" cy="72" r={radius} className="text-slate-50" strokeWidth="7" fill="transparent" stroke="currentColor" />
-                <circle cx="72" cy="72" r={radius} className="text-teal-700" strokeWidth="7" strokeDasharray={circumference} strokeDashoffset={scoreOffset} strokeLinecap="round" fill="transparent" stroke="currentColor" />
-              </svg>
-              <div className="absolute text-center">
-                <span className="text-3xl font-extrabold text-slate-900 block">{matchScore}</span>
-                <span className="text-[9px] font-bold text-slate-400 tracking-widest uppercase">Out of 100</span>
-              </div>
-            </div>
-            <p className="text-xs text-slate-500 font-medium leading-tight">
-              {matchScore >= 80 ? "Excellent match for this role." : matchScore >= 60 ? "Good match. Improve skill gaps." : "Needs significant preparation."}
-            </p>
-          </div>
+    {/* Job Title */}
+    <h4 className="mt-4 text-sm font-medium text-slate-800 text-center line-clamp-2 min-h-[40px]">
+      {report?.title}
+    </h4>
 
-          {/* 2. SKILL GAP CARD */}
-          <div className="col-span-12 lg:col-span-6 bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-sm font-bold text-slate-900 tracking-tight">Skill Gap Analysis</h3>
-              <span className="text-[9px] bg-slate-100 text-slate-600 font-mono px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
-                {gaps.length} Active Areas
-              </span>
-            </div>
+    {/* Score Circle */}
+    <div className="relative w-36 h-36 mx-auto flex items-center justify-center my-4">
+      <svg className="w-full h-full transform -rotate-90" viewBox="0 0 160 160">
+        <circle
+          cx="80"
+          cy="80"
+          r={radius}
+          strokeWidth="7"
+          fill="transparent"
+          className="text-slate-100"
+          stroke="currentColor"
+        />
+        <circle
+          cx="80"
+          cy="80"
+          r={radius}
+          strokeWidth="7"
+          fill="transparent"
+          className="text-teal-700"
+          stroke="currentColor"
+          strokeDasharray={circumference}
+          strokeDashoffset={scoreOffset}
+          strokeLinecap="round"
+        />
+      </svg>
 
-            <div className="space-y-4 flex-1 flex flex-col justify-center">
-              {gaps.map((gap, idx) => (
-                <div key={idx} className="space-y-1">
-                  <div className="flex justify-between text-xs font-semibold">
-                    <span className="text-slate-700">{gap.title}</span>
-                    <span className="text-slate-400 capitalize">{gap.subtitle.replace("Severity: ", "")}</span>
-                  </div>
-                  <div className="w-full bg-slate-100 rounded-full h-2">
-                    <div
-                      className={`h-2 rounded-full transition-all duration-500 ${
-                        gap.subtitle.includes("high") ? "bg-red-500" : gap.subtitle.includes("medium") ? "bg-amber-500" : "bg-emerald-500"
-                      }`}
-                      style={{ width: `${gap.percent}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* 3. ROADMAP CARD */}
-          <div className="col-span-12 md:col-span-6 lg:col-span-3 bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-            <div className="flex justify-between items-center mb-3">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 tracking-tight">Learning Roadmap</h3>
-                <p className="text-[10px] text-slate-400 font-medium">Active paths</p>
-              </div>
-              {/* <button className="text-teal-700 hover:text-teal-800 font-bold text-[11px] tracking-tight transition-colors">
-                View All
-              </button> */}
-            </div>
-
-            <div className="space-y-3">
-              {courses.map((course, idx) => (
-                <div key={idx} className="space-y-1">
-                  <div className="flex justify-between text-xs font-semibold text-slate-700">
-                    <span className="truncate max-w-[180px]">{course.title}</span>
-                    <span>{course.progress}%</span>
-                  </div>
-                  <div className="w-full bg-slate-100 rounded-full h-1.5">
-                    <div className="bg-teal-700 h-1.5 rounded-full" style={{ width: `${course.progress}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
+      <div className="absolute text-center">
+        <div className="text-4xl font-extrabold text-slate-900 tracking-tight">
+          {matchScore}
         </div>
+        <div className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+          Out of 100
+        </div>
+      </div>
+    </div>
 
-        {/* LOWER ROW - INTERVIEW PREP PLAN WORKSPACE */}
+    {/* Footer text */}
+    <p className="text-xs text-center font-medium text-slate-500 mt-auto">
+      {matchScore >= 80
+        ? "Excellent match for this role."
+        : matchScore >= 60
+        ? "Good match. Improve skill gaps."
+        : "Needs significant preparation."}
+    </p>
+  </div>
+
+  {/* 2. SKILL GAP ANALYSIS CARD */}
+  <div className="col-span-12 md:col-span-6 lg:col-span-3 bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+    <div className="flex justify-between items-center mb-4">
+      <h3 className="text-sm font-bold text-slate-900 tracking-tight">Skill Gap Analysis</h3>
+      <span className="text-[9px] bg-slate-100 text-slate-500 font-mono px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
+        {gaps.length} Active Areas
+      </span>
+    </div>
+
+    <div className="space-y-4 flex-1 flex flex-col justify-center">
+      {gaps.map((gap, idx) => (
+        <div key={idx} className="space-y-1">
+          <div className="flex justify-between text-xs font-semibold">
+            <span className="text-slate-700">{gap.title}</span>
+            <span className="text-slate-400 capitalize">{gap.subtitle.replace("Severity: ", "")}</span>
+          </div>
+          <div className="w-full bg-slate-100 rounded-full h-2">
+            <div
+              className={`h-2 rounded-full transition-all duration-500 ${
+                gap.subtitle.includes("high") ? "bg-red-500" : gap.subtitle.includes("medium") ? "bg-amber-500" : "bg-emerald-500"
+              }`}
+              style={{ width: `${gap.percent}%` }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  {/* 3. PREPARATION PLAN ROADMAP CARD */}
+  <div className="col-span-12 lg:col-span-6 bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+    <div>
+      {/* Dynamic Header Block */}
+      <div className="flex justify-between items-start">
+        <div>
+          <h3 className="text-xl font-bold text-slate-900">Day {currentPlan?.day}</h3>
+          <p className="text-xs text-slate-500 mt-1">{currentPlan?.focus}</p>
+        </div>
+        <span className="px-2.5 py-1 rounded-md bg-teal-50 text-teal-700 text-xs font-bold tracking-tight">
+          {currentDay + 1} / {report?.preparationPlan?.length || 0}
+        </span>
+      </div>
+
+      {/* Checklist Tasks */}
+      <div className="space-y-2 mt-5">
+        {currentPlan?.tasks?.map((task, index) => (
+          <label
+            key={index}
+            className="flex items-center gap-3 p-3 border border-slate-100 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
+          >
+            <input
+              type="checkbox"
+              className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300"
+              checked={completedTasks[`${currentPlan.day}-${index}`] || false}
+              onChange={() => toggleTask(currentPlan.day, index)}
+            />
+            <span className="text-xs font-medium text-slate-700">{task}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    {/* Footer Navigation & Progress elements */}
+    <div className="mt-6 space-y-4">
+      <div className="flex justify-between gap-4">
+        <button
+          disabled={currentDay === 0}
+          onClick={() => setCurrentDay((prev) => prev - 1)}
+          className="px-4 py-2 rounded-lg bg-slate-50 text-slate-600 text-xs font-semibold border border-slate-100 disabled:opacity-40 transition-opacity"
+        >
+          ← Previous
+        </button>
+
+        <button
+          disabled={currentDay === (report?.preparationPlan?.length || 1) - 1}
+          onClick={() => setCurrentDay((prev) => prev + 1)}
+          className="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 disabled:opacity-40 transition-all"
+        >
+          Next →
+        </button>
+      </div>
+
+      <div className="pt-2 border-t border-slate-50">
+        <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+          <span>Learning Progress</span>
+          <span>{progress}%</span>
+        </div>
+        <div className="w-full bg-slate-100 rounded-full h-2">
+          <div
+            className="bg-teal-600 h-2 rounded-full transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+        
         <div className="w-full bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden flex flex-col">
           
-          {/* INTERVIEW WORKSPACE HEADER */}
+          
           <div className="p-5 border-b border-slate-100 pb-0">
             <h1 className="text-base font-bold text-slate-900 tracking-tight mb-3">
               Interview Prep Plan

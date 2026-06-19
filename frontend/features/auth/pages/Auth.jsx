@@ -3,35 +3,9 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import useAuth from '../hooks/auth.hooks'
 import Logo from '../../../src/components/Logo'
+import { Eye, EyeOff, LockIcon, MailIcon, UserIcon } from 'lucide-react'
+import { TrendIcon } from '../../../src/components/Icons'
 
-const MailIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <rect width="20" height="16" x="2" y="4" rx="2" />
-    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-  </svg>
-)
-const LockIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-  </svg>
-)
-const UserIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-    <circle cx="12" cy="7" r="4" />
-  </svg>
-)
-export const TrendIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-    strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-    <polyline points="16 7 22 7 22 13" />
-  </svg>
-)
 
   const bars = [40, 65, 55, 90, 105]
 
@@ -45,8 +19,9 @@ const labelClass =
 const Auth = () => {
   const { handleLogin, handleRegister, loading } = useAuth()
   const navigate = useNavigate()
-  const [mode, setMode] = useState('login') // 'login' | 'signup'
+  const [mode, setMode] = useState('login') 
   const [serverError, setServerError] = useState('')
+ const [showPassword, setShowPassword] = useState(false)
   const {
     register,
     handleSubmit,
@@ -87,9 +62,7 @@ const Auth = () => {
       <div className="w-full lg:w-3/5 flex flex-col justify-center px-6 sm:px-10 lg:px-20 py-8 overflow-y-auto">
         <div className="mb-10">
           <div className="flex flex-row items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-[#0F172A] text-teal-400 flex items-center justify-center shrink-0">
-              <TrendIcon className="w-4 h-4" />
-            </div>
+            
             <Logo/>
           </div>
           <p className="mt-2 text-slate-500 mr-3">Precision mapping for career trajectory.</p>
@@ -175,20 +148,38 @@ const Auth = () => {
                   </Link>
                 )}
               </div>
-              <div className="relative">
-                <LockIcon className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  className={inputClass}
-                  {...register('password', {
-                    required: 'Password is required',
-                    ...(isLogin
-                      ? {}
-                      : { minLength: { value: 6, message: 'Password must be at least 6 characters' } }),
-                  })}
-                />
-              </div>
+             <div className="relative">
+  <LockIcon className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+
+  <input
+    type={showPassword ? 'text' : 'password'}
+    placeholder="••••••••"
+    className={inputClass}
+    {...register('password', {
+      required: 'Password is required',
+      ...(isLogin
+        ? {}
+        : {
+            minLength: {
+              value: 6,
+              message: 'Password must be at least 6 characters',
+            },
+          }),
+    })}
+  />
+
+  <button
+    type="button"
+    onClick={() => setShowPassword(!showPassword)}
+    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+  >
+    {showPassword ? (
+      <EyeOff className="w-5 h-5" />
+    ) : (
+      <Eye className="w-5 h-5" />
+    )}
+  </button>
+</div>
               {errors.password && <p className="mt-1 text-sm text-red-500">{errors.password.message}</p>}
             </div>
 

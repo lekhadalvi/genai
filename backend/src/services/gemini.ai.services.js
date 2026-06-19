@@ -8,7 +8,10 @@ const ai = new GoogleGenAI({
 
 const interviewReportSchema = z.object({
   matchScore: z
-    .number()
+  .number()
+  .int()
+  .min(0)
+  .max(100)
     .describe(
       "A score between 0 and 100 indicating how well the candidate's profile matches the job describe",
     ),
@@ -276,12 +279,29 @@ async function generateInterviewReport({
   selfDescription,
   jobDescription,
 }) {
-  const prompt = `Generate an interview report for a candidate with the following details:
-                        Resume: ${resume}
-                        Self Description: ${selfDescription}
-                        Job Description: ${jobDescription}
-`;
+ const prompt = `
+Generate an interview report.
 
+IMPORTANT:
+- matchScore must be an INTEGER from 0 to 100.
+- Never return decimals.
+- Never return values between 0 and 1.
+- Examples:
+  Poor match = 25
+  Average match = 60
+  Good match = 80
+  Excellent match = 95
+
+Resume:
+${resume}
+
+Self Description:
+${selfDescription}
+
+Job Description:
+${jobDescription}
+`;
+// console.log(prompt)
   const response = await callGeminiWithRetry({
     model: "gemini-2.5-flash",
     contents: prompt,

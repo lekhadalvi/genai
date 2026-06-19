@@ -7,7 +7,7 @@ const groq = new Groq({
 });
 
 const interviewReportSchema = z.object({
-  matchScore: z.number(),
+  matchScore: z.number().int().min(0).max(100),
   technicalQuestions: z.array(
     z.object({
       question: z.string(),
@@ -167,6 +167,7 @@ Return ONLY valid JSON in the following format:
   "title": ""
 }
 `;
+// console.log(prompt)
 
   const response = await callGroqWithRetry([
     {
