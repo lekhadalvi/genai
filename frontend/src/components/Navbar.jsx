@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
 import useAuth from "../../features/auth/hooks/auth.hooks"
@@ -37,83 +37,108 @@ const Navbar = () => {
   }, [])
 
   return (
-    <nav className="relative z-50 shadow-xl bg-white">
-      <div className=" mx-auto px-4 py-3 flex items-center justify-between">
-        
-    <div className='flex flex-row '>
-            <Link to="/" className="flex items-center">
+  <nav className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="h-16 flex items-center justify-between">
+
+      {/* Left Side */}
+      <div className="flex items-center gap-8">
+
+        <Link to="/" className="flex items-center shrink-0">
           <Logo />
         </Link>
 
-        <div className="flex items-center space-x-6 px-10">
-          <NavLink 
-            to="/" 
-            className={({ isActive }) => 
-              `text-sm font-medium ${isActive ? 'text-[#006960] border-b border-[#006960]' : 'text-gray-600 hover:text-black'}`
+        <div className="hidden md:flex items-center gap-6">
+
+          <NavLink
+            to="/"
+            className={({ isActive }) =>
+              `text-sm font-medium transition-colors ${
+                isActive
+                  ? "text-[#006960] border-b-2 border-[#006960] pb-1"
+                  : "text-slate-600 hover:text-slate-900"
+              }`
             }
           >
             Home
           </NavLink>
-          <NavLink 
-            to="/interview" 
-            className={({ isActive }) => 
-              `text-sm font-medium ${isActive ? 'text-[#006960] border-b border-[#006960]' : 'text-gray-600 hover:text-black'}`
+
+          <NavLink
+            to="/interview"
+            className={({ isActive }) =>
+              `text-sm font-medium transition-colors ${
+                isActive
+                  ? "text-[#006960] border-b-2 border-[#006960] pb-1"
+                  : "text-slate-600 hover:text-slate-900"
+              }`
             }
           >
-            Report
+            Reports
           </NavLink>
-           <NavLink 
-            to="/reports" 
-            className={({ isActive }) => 
-              `text-sm font-medium ${isActive ? 'text-[#006960] border-b border-[#006960]' : 'text-gray-600 hover:text-black'}`
+
+          <NavLink
+            to="/reports"
+            className={({ isActive }) =>
+              `text-sm font-medium transition-colors ${
+                isActive
+                  ? "text-[#006960] border-b-2 border-[#006960] pb-1"
+                  : "text-slate-600 hover:text-slate-900"
+              }`
             }
           >
-            Plans
+            Learning Plans
           </NavLink>
-</div>
-    </div>
- {user ? (
-            /* Added 'relative' class and 'ref' targeting down below */
-            <div className="relative" ref={dropdownRef}>
-              <button 
-                onClick={() => setIsopen(!isopen)}
-                className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-xs font-bold shadow-sm cursor-pointer focus:outline-none"
-              >
-                {initials(user)}
-              </button>
-              
-              {isopen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg py-1 z-50">
-                  <div className="px-4 py-2 text-xs font-semibold text-gray-500 border-b border-gray-100 truncate">
-                    {user?.email || user.username||user?.name }
-                  </div>
-                  <Link 
-                    to="/profile" 
-                    onClick={() => setIsopen(false)}
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
-                  >
-                    Profile
-                  </Link>
-                  <button 
-                    onClick={onLogout} 
-                    className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100 transition-colors cursor-pointer"
-                  >
-                    Logout
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <Link 
-              to="/login" 
-              className="text-sm font-medium text-blue-600 hover:text-blue-700"
-            >
-              Login
-            </Link>
-          )}
-        
+
+        </div>
       </div>
-    </nav>
+
+      {/* Right Side */}
+      {user ? (
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => setIsopen(!isopen)}
+            className="w-10 h-10 rounded-full bg-[#0F172A] text-white flex items-center justify-center text-sm font-bold hover:opacity-90 transition"
+          >
+            {initials(user)}
+          </button>
+
+          {isopen && (
+            <div className="absolute right-0 mt-3 w-56 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
+
+              <div className="px-4 py-3 text-xs text-slate-500 border-b truncate">
+                {user?.email || user?.username || user?.name}
+              </div>
+
+              <Link
+                to="/profile"
+                onClick={() => setIsopen(false)}
+                className="block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50"
+              >
+                Profile
+              </Link>
+
+              <button
+                onClick={onLogout}
+                className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50"
+              >
+                Logout
+              </button>
+
+            </div>
+          )}
+        </div>
+      ) : (
+        <Link
+          to="/login"
+          className="px-4 py-2 rounded-lg bg-[#006960] text-white text-sm font-medium hover:bg-[#00554d]"
+        >
+          Login
+        </Link>
+      )}
+
+    </div>
+  </div>
+</nav>
   )
 }
 

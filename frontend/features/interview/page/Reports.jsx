@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import  { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { getAllInterviewReport } from "../services/interview.api";
 
@@ -17,9 +17,7 @@ const Reports = () => {
     const loadReports = async () => {
       try {
         const data = await getAllInterviewReport();
-
         console.log("Reports API Response:", data);
-
         setReports(data?.report || data?.reports || []);
       } catch (error) {
         console.error("Failed to load reports:", error);
@@ -72,10 +70,7 @@ const Reports = () => {
                 <p className="text-[10px] text-slate-500 mt-1">
                   {showAllReports
                     ? `Showing all ${totalReports} reports`
-                    : `Showing recent ${Math.min(
-                        4,
-                        totalReports
-                      )} of ${totalReports} reports`}
+                    : `Showing recent ${Math.min(4, totalReports)} of ${totalReports} reports`}
                 </p>
               )}
             </div>
@@ -102,8 +97,15 @@ const Reports = () => {
               </div>
             ) : (
               visibleReportCards.map((card) => {
+                // Safely calculate percentage score (handles both decimal 0.85 and integer 85 values)
+                const displayScore =
+                  card.score <= 1
+                    ? Math.round(card.score )
+                    : Math.round(card.score);
+
+                // Dynamically offset the progress stroke based on the calculation above
                 const strokeOffset =
-                  circumference - (card.score / 100) * circumference;
+                  circumference - (displayScore / 100) * circumference;
 
                 return (
                   <div
@@ -117,6 +119,7 @@ const Reports = () => {
                         className="w-full h-full transform -rotate-90"
                         viewBox="0 0 56 56"
                       >
+                        {/* Background Circle */}
                         <circle
                           cx="28"
                           cy="28"
@@ -126,7 +129,7 @@ const Reports = () => {
                           className="text-slate-100"
                           stroke="currentColor"
                         />
-
+                        {/* Progress Circle */}
                         <circle
                           cx="28"
                           cy="28"
@@ -142,7 +145,7 @@ const Reports = () => {
                       </svg>
 
                       <span className="absolute text-xs font-bold text-slate-900">
-                        {card.score}% 
+                        {displayScore}%
                       </span>
                     </div>
 
