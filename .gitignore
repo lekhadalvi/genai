@@ -2,8 +2,8 @@
 node_modules/
 
 # package manifests (managed separately, not pushed)
-package.json
-package-lock.json
+# package.json
+# package-lock.json
 
 # env
 .env
