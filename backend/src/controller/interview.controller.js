@@ -5,6 +5,13 @@ const generateInterviewReportGroq = require("../services/groq.ai.services");
 
 const generatereport = async (req, res) => {
   try {
+    const existingReport = await Interview.findOne({ user: req.user?.id });
+    if (existingReport) {
+      return res.status(403).json({
+        message: "You have already generated a report. Only one report is allowed per user.",
+      });
+    }
+
     if (!req.file) {
       return res.status(400).json({ message: "Resume file is required" });
     }
