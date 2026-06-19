@@ -15,6 +15,9 @@ const Interview = () => {
   const [loading,setLoading]=useState(false)
   const [recentLoading, setRecentLoading] = useState(true);
   const [resume, setResume] = useState(null);
+  const [error, setError] = useState("");
+
+  const hasReport = reports.length > 0;
 
   useEffect(() => {
     const loadRecentReports = async () => {
@@ -46,13 +49,20 @@ const handleFileChange = (e) => {
 };
 const handleGenerateAssessment = async () => {
   try {
+    setError("");
+
+    if (hasReport) {
+      setError("You have already generated a report. Only one report is allowed per user.");
+      return;
+    }
+
     if (!resume) {
-      console.error("Please upload a resume");
+      setError("Please upload a resume");
       return;
     }
 
     if (!jobDescription.trim()) {
-      console.error("Please enter Job Description");
+      setError("Please enter Job Description");
       return;
     }
 
@@ -73,7 +83,9 @@ console.log(response)
 
   } catch (error) {
     console.error(error);
-    console.error("Failed to generate report");
+    setError(
+      error?.response?.data?.message || "Failed to generate report"
+    );
   } finally {
     setLoading(false);
   }
@@ -185,11 +197,23 @@ console.log(response)
               />
             </div>
 
+            {hasReport && (
+              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                You have already generated a report. Only one report is allowed per user.
+              </div>
+            )}
+
+            {error && !hasReport && (
+              <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                {error}
+              </div>
+            )}
+
             <div className="flex justify-end">
               <button
                 onClick={handleGenerateAssessment}
-                disabled={loading}
-                className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl font-medium disabled:opacity-60"
+                disabled={loading || hasReport}
+                className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-xl font-medium disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? "Generating…" : "Generate Assessment →"}
               </button>
