@@ -2,14 +2,37 @@ const express = require("express");
 const app = express();
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
-require("dotenv").config(); 
+const helmet = require("helmet");
+const hpp = require("hpp");
+const mongoSanitize = require("express-mongo-sanitize");
+require("dotenv").config();
 
 const authRouter = require("./routes/auth.routes");
 const interviewRouter = require("./routes/interview.routes");
+const { globalLimiter } = require("./middleware/rateLimit.middleware");
+const { notFound, errorHandler } = require("./middleware/error.middleware");
+
+// Fail fast on missing critical secrets rather than booting an insecure server.
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16) {
+  throw new Error(
+    "JWT_SECRET is missing or too weak (set a strong secret of >= 16 chars)."
+  );
+}
+
+// We sit behind a proxy/load balancer in production; trust it so req.ip and the
+// secure-cookie / rate-limit logic see the real client IP. Use a numbered hop
+// rather than `true` to avoid IP spoofing of X-Forwarded-For.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS) || 1);
+
+// Disable the framework fingerprint header.
+app.disable("x-powered-by");
+
+// Secure HTTP headers (CSP, HSTS, no-sniff, frameguard, etc.).
+app.use(helmet());
 
 const allowedOrigins = (process.env.ORIGINS || "")
   .split(",")
-  .map(o => o.trim())
+  .map((o) => o.trim())
   .filter(Boolean);
 
 app.use(
@@ -25,13 +48,24 @@ app.use(
       return callback(new Error("Not allowed by CORS"));
     },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   })
 );
 
-// Middleware
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Body parsers with explicit size limits to cap memory use per request.
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.use(cookieParser());
+
+// Strip any keys containing `$` or `.` from req.body/query/params to neutralize
+// NoSQL operator injection (defense-in-depth alongside zod validation).
+app.use(mongoSanitize());
+
+// Protect against HTTP Parameter Pollution (duplicate query params).
+app.use(hpp());
+
+// Coarse global rate limit across all routes.
+app.use(globalLimiter);
 
 // Routes
 app.use("/auth/api", authRouter);
@@ -41,5 +75,9 @@ app.use("/auth/api/interview", interviewRouter);
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "OK" });
 });
+
+// 404 + centralized error handling (must be registered last).
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;

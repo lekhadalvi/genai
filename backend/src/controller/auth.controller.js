@@ -74,20 +74,45 @@ const loginController = async (req, res) => {
     }
 
     const user = await User.findOne({ email });
+    // Always run bcrypt.compare (even when the user doesn't exist) against a
+    // dummy hash so response timing doesn't reveal whether an email is
+    // registered (user-enumeration via timing).
     if (!user) {
+      await bcrypt.compare(password, "$2a$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinv");
       return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    // Enforce the cooldown window if the account is currently locked.
+    if (user.isLocked) {
+      const retryAfter = Math.ceil((user.lockUntil.getTime() - Date.now()) / 1000);
+      res.set("Retry-After", String(retryAfter));
+      return res.status(429).json({
+        message: `Account temporarily locked due to too many failed attempts. Try again in ${Math.ceil(
+          retryAfter / 60
+        )} minute(s).`,
+      });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
+      // Increment failure counter; lock the account once the threshold is hit.
+      user.failedLoginAttempts += 1;
+      if (user.failedLoginAttempts >= MAX_FAILED_ATTEMPTS) {
+        user.lockUntil = new Date(Date.now() + LOCK_TIME_MS);
+        user.failedLoginAttempts = 0;
+      }
+      await user.save();
       return res.status(401).json({ message: "Invalid credentials" });
     }
 
-    const token = jwt.sign(
-      { id: user._id, username: user.username },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" },
-    );
+    // Successful login: clear any accumulated failure state.
+    if (user.failedLoginAttempts !== 0 || user.lockUntil) {
+      user.failedLoginAttempts = 0;
+      user.lockUntil = null;
+      await user.save();
+    }
+
+    const token = signToken(user);
 
     res.cookie("token", token, cookieOptions);
     res.status(200).json({

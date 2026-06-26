@@ -1,4 +1,4 @@
-const rateLimit = require("express-rate-limit");
+const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
 const slowDown = require("express-slow-down");
 
 // Standard JSON response sent when a limit is exceeded.
@@ -45,6 +45,9 @@ const reportLimiter = rateLimit({
   max: Number(process.env.RATE_LIMIT_REPORT_MAX) || 5,
   standardHeaders: true,
   legacyHeaders: false,
+  // This route is authenticated, so key by user id (fall back to a
+  // IPv6-safe IP key) to limit per-account rather than per-shared-NAT.
+  keyGenerator: (req) => req.user?.id || ipKeyGenerator(req.ip),
   handler: limitHandler(
     "Report generation limit reached. Please try again later."
   ),
