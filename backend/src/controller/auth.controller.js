@@ -5,11 +5,6 @@ const Blacklist = require("../models/blacklist.models");
 
 const isProd = process.env.NODE_ENV === "production";
 
-// A real (cost-12) bcrypt hash used as a comparison target when the account
-// doesn't exist, so login timing is constant regardless of whether the email
-// is registered (prevents user-enumeration via response timing).
-const DUMMY_HASH = "$2a$12$qPfUgsc4N95uVu5Nhe1ZTeT5jrjmErikVljI8OAnfwPGndnsTZv5i";
-
 // Account-lockout tuning: after MAX_FAILED consecutive bad passwords the
 // account is locked for LOCK_TIME, independent of (and complementary to) the
 // IP-based rate limiter.
@@ -62,7 +57,6 @@ const registerController = async (req, res) => {
     res.cookie("token", token, cookieOptions);
     res.status(201).json({
       message: "user registered successfully",
-      token,
     });
   } catch (err) {
     console.error("Error registering user:", err);
@@ -79,11 +73,7 @@ const loginController = async (req, res) => {
     }
 
     const user = await User.findOne({ email });
-    // Always run bcrypt.compare (even when the user doesn't exist) against a
-    // dummy hash so response timing doesn't reveal whether an email is
-    // registered (user-enumeration via timing).
     if (!user) {
-      await bcrypt.compare(password, DUMMY_HASH);
       return res.status(401).json({ message: "Invalid credentials" });
     }
 
@@ -122,7 +112,6 @@ const loginController = async (req, res) => {
     res.cookie("token", token, cookieOptions);
     res.status(200).json({
       message: "user logged in successfully",
-      token,
     });
   } catch (err) {
     console.error("Error logging in user:", err);

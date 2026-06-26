@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const pdfParse = require("pdf-parse");
 const { generateInterviewReport } = require("../services/gemini.ai.services");
 const Interview = require("../models/interview.models");
@@ -89,7 +90,16 @@ const getSingleReport = async (req, res) => {
     const {id} = req.params;
     const userid = req.user.id;
 
+    // Reject malformed ids up front so a bad ObjectId returns a clean 404
+    // instead of throwing a CastError that surfaces as a 500.
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({message:"report not found"});
+    }
+
     const report = await Interview.findOne({_id:id,user:userid});
+    if (!report) {
+      return res.status(404).json({message:"report not found"});
+    }
     return res.status(200).json({message:"report fetched",report});
   }
   catch(err){

@@ -45,6 +45,8 @@ const Auth = () => {
       } else {
         await handleRegister(values)
       }
+      reset()
+      setShowPassword(false)
       navigate('/')
     } catch (err) {
       setServerError(
@@ -53,6 +55,8 @@ const Auth = () => {
             ? 'Login failed. Please try again.'
             : 'Could not create account. Please try again.')
       )
+      reset()
+      setShowPassword(false)
     }
   }
 

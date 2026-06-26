@@ -190,8 +190,6 @@ Return ONLY valid JSON in the following format:
   try {
     const parsed = JSON.parse(content);
 
-    console.log(parsed);
-
     return interviewReportSchema.parse(parsed);
   } catch (err) {
     console.error("Failed to parse/validate Groq response:", content);
