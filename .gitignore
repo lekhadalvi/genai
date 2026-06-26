@@ -14,10 +14,6 @@ node_modules/
 dist/
 build/
 
-# local TLS certificates (self-signed, generated per-machine)
-certs/
-*.pem
-
 # logs
 *.log
 npm-debug.log*
