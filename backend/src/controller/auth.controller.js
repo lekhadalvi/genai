@@ -5,6 +5,19 @@ const Blacklist = require("../models/blacklist.models");
 
 const isProd = process.env.NODE_ENV === "production";
 
+// Account-lockout tuning: after MAX_FAILED consecutive bad passwords the
+// account is locked for LOCK_TIME, independent of (and complementary to) the
+// IP-based rate limiter.
+const MAX_FAILED_ATTEMPTS = Number(process.env.MAX_FAILED_ATTEMPTS) || 5;
+const LOCK_TIME_MS = Number(process.env.LOCK_TIME_MINUTES || 15) * 60 * 1000;
+
+const signToken = (user) =>
+  jwt.sign(
+    { id: user._id, username: user.username },
+    process.env.JWT_SECRET,
+    { expiresIn: "1h" }
+  );
+
 // Explicit cookie attributes so the token cookie is reliably stored and sent
 // back on cross-origin XHR. In production (https, possibly cross-site) we need
 // SameSite=None + Secure; in dev (http) those would prevent the cookie from
@@ -36,14 +49,10 @@ const registerController = async (req, res) => {
         .json({ message: "Username or email already exists" });
     }
 
-    const hash = await bcrypt.hash(password, 10);
+    const hash = await bcrypt.hash(password, 12);
     const user = await User.create({ username, email, password: hash });
 
-    const token = jwt.sign(
-      { id: user._id, username: user.username },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" },
-    );
+    const token = signToken(user);
 
     res.cookie("token", token, cookieOptions);
     res.status(201).json({
