@@ -105,7 +105,7 @@ console.log(response)
         </p>
       </div>
 
-      <div className="grid grid-cols-12 gap-8">
+      <div className="md:grid md:grid-cols-12 gap-8">
         {/* LEFT SIDE */}
         <div className="col-span-8">
           <div className="bg-white rounded-2xl  p-6 shadow-sm">
@@ -223,7 +223,7 @@ console.log(response)
 
         {/* RIGHT SIDE */}
         <div className="col-span-4">
-          <div className="flex justify-between items-center mb-4">
+          <div className="flex justify-between items-center mb-4 mt-4 md:mt-0">
             <h2 className="text-lg font-bold text-slate-900">
               Recent Reports
             </h2>
@@ -236,13 +236,15 @@ console.log(response)
             </button>
           </div>
 
-          <div className="space-y-4">
+          <div className="flex flex-col gap-4">
+            {/* Reports: horizontal scroll on mobile, vertical column on desktop */}
+            <div className="flex flex-row md:flex-col gap-4 overflow-x-auto md:overflow-x-visible pb-2 md:pb-0">
             {recentLoading ? (
-              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-sm text-slate-500">
+              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-sm text-slate-500 flex-shrink-0 w-full md:w-auto">
                 Loading recent reports...
               </div>
             ) : reports.length === 0 ? (
-              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-sm text-slate-500">
+              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm text-sm text-slate-500 flex-shrink-0 w-full md:w-auto">
                 No reports found. Generate a scan to see recent reports here.
               </div>
             ) : (
@@ -259,9 +261,9 @@ const score_num = score
                   <div
                     key={report._id || report.id}
                     onClick={() => navigate(`/report/${report._id || report.id}`)}
-                    className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer"
+                    className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer flex-shrink-0 w-64 md:w-auto"
                   >
-                  <div className="flex gap-4">
+                  <div className="flex gap-4 flex-col">
                     {/* Progress Circle */}
                     <div className="relative w-14 h-14 flex-shrink-0">
                       <svg className="w-14 h-14 -rotate-90">
@@ -324,8 +326,9 @@ const score_num = score
               );
             })
           )}
+            </div>
 
-            {/* Insight Card */}
+            {/* Insight Card: stays below reports on mobile */}
             <div className="bg-[#0F172A] rounded-xl p-5 text-white shadow-sm">
               <h3 className="font-semibold mb-3">
                 Pro Insight
