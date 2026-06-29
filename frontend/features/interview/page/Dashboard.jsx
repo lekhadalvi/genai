@@ -48,13 +48,6 @@ const progress =
       percent: severityMap[gap.severity] || 50,
     })) || [];
 
-  // const courses =
-  //   report?.preparationPlan?.map((item, index) => ({
-  //     title: `Day ${item.day}: ${item.focus}`,
-  //     progress: Math.round(((index + 1) / report.preparationPlan.length) * 100),
-  //     tasks: item.tasks,
-  //   })) || [];
-
   const technicalQuestions =
     report?.technicalQuestions?.map((q, index) => ({
       id: index + 1,
@@ -83,31 +76,29 @@ const progress =
   const matchScore = Math.round((report?.matchScore || 0) );
   const scoreOffset = circumference - (matchScore / 100) * circumference;
 
+  // Derive the active question instead of syncing it via an effect: keep the
+  // user's selection if it still exists in the current tab, otherwise fall back
+  // to the first question. This auto-selects on load and on tab change for free.
+  const effectiveSelectedId = questions.some((q) => q.id === selectedQuestion)
+    ? selectedQuestion
+    : questions[0]?.id ?? null;
   const currentQuestionData =
-    questions.find((q) => q.id === selectedQuestion) || null;
+    questions.find((q) => q.id === effectiveSelectedId) || null;
 
   useEffect(() => {
+    const fetchReport = async () => {
+      try {
+        const data = await getInterviewReportByID({ interviewReportId: id });
+        setReport(data.report || data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchReport();
   }, [id]);
-
-  const fetchReport = async () => {
-    try {
-      const data = await getInterviewReportByID({ interviewReportId: id });
-      setReport(data.report || data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (questions.length > 0) {
-      setSelectedQuestion(questions[0].id);
-    } else {
-      setSelectedQuestion(null);
-    }
-  }, [activeTab, questions.length]);
 
   if (loading) {
     return (
@@ -348,13 +339,13 @@ const progress =
                       key={q.id}
                       onClick={() => setSelectedQuestion(q.id)}
                       className={`w-full text-left p-3 rounded-xl transition-all flex items-start gap-3 border ${
-                        selectedQuestion === q.id
+                        effectiveSelectedId === q.id
                           ? 'bg-teal-50/60 border-teal-100 text-teal-950 font-medium shadow-sm'
                           : 'bg-white border-transparent hover:bg-slate-50 text-slate-700'
                       }`}
                     >
                       <span className={`text-xs px-2 py-0.5 rounded-md font-bold mt-0.5 ${
-                        selectedQuestion === q.id ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-500'
+                        effectiveSelectedId === q.id ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-500'
                       }`}>
                         Q{q.id}
                       </span>

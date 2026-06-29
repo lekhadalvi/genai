@@ -1,11 +1,7 @@
 import { ChartColumn, FileText, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-// import { ToastContainer, toast } from "react-toastify";
-// import "react-toastify/dist/ReactToastify.css";
 import { generateInterviewReport, getAllInterviewReport } from "../services/interview.api";
-
-// note: using lucide-react `Upload` icon directly in JSX
 
 const Interview = () => {
   const navigate = useNavigate();
@@ -92,7 +88,6 @@ console.log(response)
 };
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-4 sm:p-8">
-      {/* <ToastContainer /> */}
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-slate-900">
