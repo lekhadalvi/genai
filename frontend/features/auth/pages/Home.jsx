@@ -94,12 +94,12 @@ const Home = () => {
               <div className="mt-5 space-y-3">
                 {reportsList.map((report) => {
                   const matchScore = report.matchScore ?? 0;
-                  const displayPercent = matchScore <= 1 ? Math.round(matchScore ) : Math.round(matchScore);
+                  const displayPercent = matchScore <= 1 ? Math.round(matchScore * 100) : Math.round(matchScore);
 
                   return (
                     <div
                       key={report._id}
-                      onClick={() => navigate(`report/${report._id}`)}
+                      onClick={() => navigate(`/report/${report._id}`)}
                       className="group border border-slate-100 rounded-xl p-4 cursor-pointer hover:border-[#006A61] hover:shadow-sm transition-all bg-white"
                     >
                       <div className="flex justify-between items-start gap-4">

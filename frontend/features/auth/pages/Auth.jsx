@@ -61,7 +61,7 @@ const Auth = () => {
   }
 
   return (
-    <div className=" flex bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex bg-slate-50 text-slate-900">
       {/* ---------- Left: form ---------- */}
       <div className="w-full lg:w-3/5 flex flex-col justify-center px-6 sm:px-10 lg:px-20 py-8 overflow-y-auto">
         <div className="mb-10">

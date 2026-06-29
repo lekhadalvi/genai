@@ -122,7 +122,31 @@ async function generateInterviewReportGroq({
   jobDescription,
 }) {
   const prompt = `
-Generate an interview report.
+You are preparing a personalized interview report for ONE specific candidate.
+Carefully read the candidate's resume, their self description, and the target job
+description, then ground every part of your output in what you actually find.
+
+How to analyze:
+1. From the RESUME, extract the candidate's real work experience (roles, years,
+   responsibilities), technical skills, tools, projects, and education.
+2. From the JOB DESCRIPTION, extract the skills, technologies, and experience the
+   role requires.
+3. "matchScore" = how well the candidate's actual experience + skills fit the job
+   requirements. It MUST be an INTEGER from 0 to 100 (never a decimal, never 0–1).
+   Examples: poor match = 25, average = 60, good = 80, excellent = 95.
+4. "skillGaps" = skills/technologies the JOB requires but that are MISSING or only
+   weakly evidenced in the resume. Set severity by how critical the skill is to the
+   role. Do NOT list skills the candidate clearly already has.
+5. "technicalQuestions" (5–8) must be tailored to the candidate's real background
+   and the job's tech stack — reference their actual experience where relevant, not
+   generic textbook questions.
+6. "behavioralQuestions" (4–6) should probe the candidate's actual roles, projects,
+   and the self description.
+7. For each question, "intention" = why an interviewer asks it, and "answer" = how
+   THIS candidate should answer using their specific experience.
+8. "preparationPlan" = a realistic day-wise plan (5–7 days) focused on closing the
+   identified skill gaps.
+9. "title" = the job title from the job description.
 
 Resume:
 ${resume}

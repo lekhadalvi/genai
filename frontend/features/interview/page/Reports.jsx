@@ -170,7 +170,7 @@ const Reports = () => {
 
       {/* Pagination Toolbar Footer */}
       {!loading && totalPages > 1 && (
-        <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5">
+        <div className="mt-8 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-1.5">
           <button
             disabled={currentPage === 1}
             onClick={() => handlePageChange(currentPage - 1)}

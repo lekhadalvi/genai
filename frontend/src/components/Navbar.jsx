@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Menu, X } from 'lucide-react'
 import Logo from './Logo'
 import useAuth from "../../features/auth/hooks/auth.hooks"
+
+const navItems = [
+  { to: "/", label: "Home" },
+  { to: "/interview", label: "New Scan" },
+  { to: "/reports", label: "Reports" },
+]
 
 const initials = (user) => {
   const n = user?.name || user?.username || 'U'
@@ -16,6 +23,7 @@ const initials = (user) => {
 
 const Navbar = () => {
     const [isopen,setIsopen] = useState(false)
+    const [mobileOpen, setMobileOpen] = useState(false)
     const dropdownRef = useRef(null)
   const { user, handleLogout } = useAuth()
   const navigate = useNavigate()
@@ -31,14 +39,14 @@ const Navbar = () => {
         setIsopen(false)
       }
     }
-    
+
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
   return (
   <nav className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
-  <div className="">
+  <div className="px-6">
     <div className="h-16 flex items-center justify-between">
 
       {/* Left Side */}
@@ -49,94 +57,105 @@ const Navbar = () => {
         </Link>
 
         <div className="hidden md:flex items-center gap-6">
-
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              `text-sm font-medium transition-colors ${
-                isActive
-                  ? "text-[#006960] border-b-2 border-[#006960] pb-1"
-                  : "text-slate-600 hover:text-slate-900"
-              }`
-            }
-          >
-            Home
-          </NavLink>
-
-          <NavLink
-            to="/interview"
-            className={({ isActive }) =>
-              `text-sm font-medium transition-colors ${
-                isActive
-                  ? "text-[#006960] border-b-2 border-[#006960] pb-1"
-                  : "text-slate-600 hover:text-slate-900"
-              }`
-            }
-          >
-            Reports
-          </NavLink>
-
-          <NavLink
-            to="/reports"
-            className={({ isActive }) =>
-              `text-sm font-medium transition-colors ${
-                isActive
-                  ? "text-[#006960] border-b-2 border-[#006960] pb-1"
-                  : "text-slate-600 hover:text-slate-900"
-              }`
-            }
-          >
-            Learning Plans
-          </NavLink>
-
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/"}
+              className={({ isActive }) =>
+                `text-sm font-medium transition-colors ${
+                  isActive
+                    ? "text-[#006960] border-b-2 border-[#006960] pb-1"
+                    : "text-slate-600 hover:text-slate-900"
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </div>
       </div>
 
       {/* Right Side */}
-      {user ? (
-        <div className="relative" ref={dropdownRef}>
-          <button
-            onClick={() => setIsopen(!isopen)}
-            className="w-10 h-10 rounded-full bg-[#0F172A] text-white flex items-center justify-center text-sm font-bold hover:opacity-90 transition"
-          >
-            {initials(user)}
-          </button>
+      <div className="flex items-center gap-3">
+        {user ? (
+          <div className="relative" ref={dropdownRef}>
+            <button
+              onClick={() => setIsopen(!isopen)}
+              className="w-10 h-10 rounded-full bg-[#0F172A] text-white flex items-center justify-center text-sm font-bold hover:opacity-90 transition"
+            >
+              {initials(user)}
+            </button>
 
-          {isopen && (
-            <div className="absolute right-0 mt-3 w-56 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
+            {isopen && (
+              <div className="absolute right-0 mt-3 w-56 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden">
 
-              <div className="px-4 py-3 text-xs text-slate-500 border-b truncate">
-                {user?.email || user?.username || user?.name}
+                <div className="px-4 py-3 text-xs text-slate-500 border-b truncate">
+                  {user?.email || user?.username || user?.name}
+                </div>
+
+                <Link
+                  to="/profile"
+                  onClick={() => setIsopen(false)}
+                  className="block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50"
+                >
+                  Profile
+                </Link>
+
+                <button
+                  onClick={onLogout}
+                  className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50"
+                >
+                  Logout
+                </button>
+
               </div>
+            )}
+          </div>
+        ) : (
+          <Link
+            to="/login"
+            className="px-4 py-2 rounded-lg bg-[#006960] text-white text-sm font-medium hover:bg-[#00554d]"
+          >
+            Login
+          </Link>
+        )}
 
-              <Link
-                to="/profile"
-                onClick={() => setIsopen(false)}
-                className="block px-4 py-3 text-sm text-slate-700 hover:bg-slate-50"
-              >
-                Profile
-              </Link>
-
-              <button
-                onClick={onLogout}
-                className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50"
-              >
-                Logout
-              </button>
-
-            </div>
-          )}
-        </div>
-      ) : (
-        <Link
-          to="/login"
-          className="px-4 py-2 rounded-lg bg-[#006960] text-white text-sm font-medium hover:bg-[#00554d]"
+        {/* Mobile hamburger */}
+        <button
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-label="Toggle navigation menu"
+          aria-expanded={mobileOpen}
+          className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition"
         >
-          Login
-        </Link>
-      )}
+          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
 
     </div>
+
+    {/* Mobile menu */}
+    {mobileOpen && (
+      <div className="md:hidden border-t border-slate-100 py-3 flex flex-col gap-1">
+        {navItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === "/"}
+            onClick={() => setMobileOpen(false)}
+            className={({ isActive }) =>
+              `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-[#006960]/10 text-[#006960]"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`
+            }
+          >
+            {item.label}
+          </NavLink>
+        ))}
+      </div>
+    )}
   </div>
 </nav>
   )

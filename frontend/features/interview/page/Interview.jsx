@@ -23,7 +23,7 @@ const Interview = () => {
     const loadRecentReports = async () => {
       try {
         const data = await getAllInterviewReport();
-        setReports(data.report || []);
+        setReports(data?.report || data?.reports || []);
       } catch (error) {
         console.error("Failed to load recent reports", error);
       } finally {
@@ -91,7 +91,7 @@ console.log(response)
   }
 };
   return (
-    <div className="min-h-screen bg-[#F8FAFC] p-8">
+    <div className="min-h-screen bg-[#F8FAFC] p-4 sm:p-8">
       {/* <ToastContainer /> */}
       {/* Header */}
       <div className="mb-8">
@@ -249,14 +249,14 @@ console.log(response)
               </div>
             ) : (
               reports.slice(0, 4).map((report) => {
-                const score = report.matchScore ?? report.score ?? 0;
+                const rawScore = report.matchScore ?? report.score ?? 0;
+                const score_num = rawScore <= 1 ? Math.round(rawScore * 100) : Math.round(rawScore);
                 const title = report.title || report.jobDescription || 'Interview Report';
                 const company = report.company || 'Unknown Company';
-                const tags = (report.skillGaps || []).slice(0, 2).map((gap) => gap.skill.toUpperCase());
+                const tags = (report.skillGaps || []).slice(0, 2).map((gap) => gap?.skill?.toUpperCase() || "UNKNOWN");
                 const radius = 22;
                 const circumference = 2 * Math.PI * radius;
-                const offset = circumference - (score / 100) * circumference;
-const score_num = score 
+                const offset = circumference - (score_num / 100) * circumference;
                 return (
                   <div
                     key={report._id || report.id}
