@@ -1,37 +1,33 @@
-import React, { useEffect, useState } from 'react';
+import  { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lightbulb, SearchSlash } from 'lucide-react';
-import useAuth from '../hooks/auth.hooks';
 import icon1 from "../../../src/assets/icon1.svg";
 import { getAllInterviewReport } from '../../interview/services/interview.api';
 
-const displayName = (user) => user?.name || user?.username;
-
 const Home = () => {
-  const { user } = useAuth();
   const navigate = useNavigate();
 
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const fetchReports = async () => {
+      try {
+        const data = await getAllInterviewReport();
+        console.log("Fetched reports data:", data);
+
+        // Target correct nested list safely
+        const parsedReports = data?.reports || data?.report || data || [];
+        setReports(Array.isArray(parsedReports) ? parsedReports : []);
+      } catch (error) {
+        console.error("Failed to fetch reports:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchReports();
   }, []);
-
-  const fetchReports = async () => {
-    try {
-      const data = await getAllInterviewReport();
-      console.log("Fetched reports data:", data);
-      
-      // Target correct nested list safely
-      const parsedReports = data?.reports || data?.report || data || [];
-      setReports(Array.isArray(parsedReports) ? parsedReports : []);
-    } catch (error) {
-      console.error("Failed to fetch reports:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // Safe fallback calculation variable
   const reportsList = Array.isArray(reports) ? reports : [];
