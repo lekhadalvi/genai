@@ -1,5 +1,7 @@
 const { GoogleGenAI, Type } = require("@google/genai");
 const { z } = require("zod");
+const { normalizeMatchScore } = require("../reusecode/reuse");
+const { buildInterviewPrompt } = require("./interview.prompt");
 // const puppeteer = require("puppeteer")
 
 const ai = new GoogleGenAI({
@@ -279,29 +281,8 @@ async function generateInterviewReport({
   selfDescription,
   jobDescription,
 }) {
- const prompt = `
-Generate an interview report.
+  const prompt = buildInterviewPrompt({ resume, selfDescription, jobDescription });
 
-IMPORTANT:
-- matchScore must be an INTEGER from 0 to 100.
-- Never return decimals.
-- Never return values between 0 and 1.
-- Examples:
-  Poor match = 25
-  Average match = 60
-  Good match = 80
-  Excellent match = 95
-
-Resume:
-${resume}
-
-Self Description:
-${selfDescription}
-
-Job Description:
-${jobDescription}
-`;
-// console.log(prompt)
   const response = await callGeminiWithRetry({
     model: "gemini-2.5-flash",
     contents: prompt,
@@ -317,6 +298,7 @@ ${jobDescription}
 
   try {
     const parsed = JSON.parse(response.text);
+    parsed.matchScore = normalizeMatchScore(parsed.matchScore);
     return interviewReportSchema.parse(parsed);
   } catch (err) {
     console.error("Failed to parse/validate Gemini response:", response.text);

@@ -1,8 +1,33 @@
 const mongoose = require("mongoose");
 const pdfParse = require("pdf-parse");
-const { generateInterviewReport } = require("../services/gemini.ai.services");
+const { generateInterviewReport: generateInterviewReportGemini } = require("../services/gemini.ai.services");
 const Interview = require("../models/interview.models");
 const generateInterviewReportGroq = require("../services/groq.ai.services");
+
+// Try each AI provider in order and use whichever succeeds first. If one fails
+// (overloaded, invalid output, etc.) we fall back to the next instead of failing
+// the whole request.
+const AI_PROVIDERS = [
+  { name: "groq", generate: generateInterviewReportGroq },
+  { name: "gemini", generate: generateInterviewReportGemini },
+];
+
+const generateReportWithFallback = async (input) => {
+  let lastErr;
+  for (const provider of AI_PROVIDERS) {
+    try {
+      const report = await provider.generate(input);
+      console.log(`[interview] report generated via ${provider.name}`);
+      return report;
+    } catch (err) {
+      lastErr = err;
+      console.warn(
+        `[interview] provider "${provider.name}" failed: ${err.message}. Trying next provider.`,
+      );
+    }
+  }
+  throw lastErr || new Error("All AI providers failed to generate a report");
+};
 
 const generatereport = async (req, res) => {
   try {
@@ -58,7 +83,7 @@ if (looksLikePdf) {
       });
     }
 
-    const report = await generateInterviewReportGroq({
+    const report = await generateReportWithFallback({
       resume,
       selfDescription,
       jobDescription,
