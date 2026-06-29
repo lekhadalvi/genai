@@ -44,13 +44,6 @@ const generatereport = async (req, res) => {
     const buf = req.file.buffer;
     const magic = buf.slice(0, 5).toString("ascii");
     const looksLikePdf = magic.startsWith("%PDF-");
-    console.log("[interview] upload:", {
-      originalname: req.file.originalname,
-      mimetype: req.file.mimetype,
-      size: buf.length,
-      magic,
-      looksLikePdf,
-    });
 let resume;
 
 if (looksLikePdf) {

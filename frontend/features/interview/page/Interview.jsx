@@ -172,7 +172,7 @@ const handleGenerateAssessment = async () => {
   <input
     id="resume-upload"
     type="file"
-    accept=".pdf"
+    accept=".pdf,.txt"
     className="hidden"
     onChange={handleFileChange}
   />
@@ -200,7 +200,7 @@ const handleGenerateAssessment = async () => {
 
             <textarea
                 rows={5}
-                placeholder="Paste the complete job requirements here..."
+                placeholder="Describe yourself: your goals, strengths, and any skills you're still developing..."
                 className="w-full border border-slate-200 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-teal-500"
                value={selfDescription}
               onChange={(e)=>setSelfDescription(e.target.value)}
