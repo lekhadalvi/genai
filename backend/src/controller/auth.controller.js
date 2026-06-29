@@ -130,7 +130,7 @@ const logoutController =async(req,res)=>{
       secure: cookieOptions.secure,
       sameSite: cookieOptions.sameSite,
     })
-    return res.status(200).json({message:"logout sucessfull"})
+    return res.status(200).json({message:"logout successful"})
   } catch (error) {
     return res.status(500).json({message:"internal server error",error: error.message})
   }

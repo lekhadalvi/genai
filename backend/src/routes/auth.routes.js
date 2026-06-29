@@ -11,7 +11,7 @@ const authRouter = Router();
 
 authRouter.post('/login', authLimiter, authSlowDown, validateBody(loginSchema), loginController);
 authRouter.post('/register', authLimiter, authSlowDown, validateBody(registerSchema), registerController);
-authRouter.post('/logout', logoutController);
+authRouter.post('/logout', authMiddleware, logoutController);
 authRouter.get('/getme',authMiddleware, getmeController);
 
 module.exports = authRouter;

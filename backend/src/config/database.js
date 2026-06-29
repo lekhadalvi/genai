@@ -11,7 +11,7 @@ const connectDB = async () => {
     try {
         const connection = await mongoose.connect(process.env.MONGO_URI)
         if (connection) {
-            console.log("sucessfully conected to mongo db");
+            console.log("successfully connected to MongoDB");
         }
         else {
             console.log("error in connection");
@@ -19,7 +19,10 @@ const connectDB = async () => {
 
 
     } catch (error) {
-        console.log(`error in db ${error.message}`);
+        // Fail fast: a server with no database connection can only serve
+        // 500s, so exit and let the process manager restart us.
+        console.error(`error in db ${error.message}`);
+        process.exit(1);
     }
 }
 module.exports = connectDB

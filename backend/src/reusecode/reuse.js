@@ -11,8 +11,9 @@ const reuse = (fieldName) => ({
 const normalizeMatchScore = (value) => {
   let n = Number(value);
   if (!Number.isFinite(n)) n = 0;
-  // Some models return a 0–1 fraction instead of a 0–100 percentage.
-  if (n > 0 && n <= 1) n = n * 100;
+  // Some models return a 0–1 fraction instead of a 0–100 percentage. Use a
+  // strict `< 1` test so a legitimate integer score of 1 (1%) is preserved.
+  if (n > 0 && n < 1) n = n * 100;
   return Math.min(100, Math.max(0, Math.round(n)));
 };
 

@@ -76,6 +76,14 @@ if (looksLikePdf) {
       });
     }
 
+    // Cap resume text before it reaches the LLM. A large PDF can yield very
+    // long text that runs up token cost/latency or gets rejected by the
+    // provider; 20k chars is plenty for any real resume.
+    const MAX_RESUME_CHARS = 20000;
+    if (resume.length > MAX_RESUME_CHARS) {
+      resume = resume.slice(0, MAX_RESUME_CHARS);
+    }
+
     const { selfDescription, jobDescription } = req.body;
     if (!selfDescription || !jobDescription) {
       return res.status(400).json({
@@ -103,9 +111,11 @@ if (looksLikePdf) {
     });
   } catch (err) {
     console.error("Error in generating interview report:", err);
+    // Surface "service overloaded" as 503 so the client can retry later;
+    // everything else is an internal failure.
     const status = err?.status === 503 ? 503 : 500;
     return res
-      .status(400)
+      .status(status)
       .json({ message: err.message || "Failed to generate report" });
   }
 };

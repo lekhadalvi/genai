@@ -5,7 +5,7 @@ node_modules/
 # package.json
 # package-lock.json
 
-# env
+# env (ignore real secrets, but keep the example template tracked)
 .env
 .env.*
 .env.example

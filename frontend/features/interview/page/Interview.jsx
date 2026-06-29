@@ -34,13 +34,24 @@ const handleFileChange = (e) => {
 
   if (!file) return;
 
-  // Accept common PDF mime types or filenames ending with .pdf
-  const isPdf = (file.type && file.type.includes("pdf")) || file.name.toLowerCase().endsWith(".pdf");
-  if (!isPdf) {
-  console.error("Please upload a PDF file");
+  // Backend accepts PDF or plain-text resumes; mirror that here.
+  const name = file.name.toLowerCase();
+  const isAllowed =
+    (file.type && (file.type.includes("pdf") || file.type === "text/plain")) ||
+    name.endsWith(".pdf") ||
+    name.endsWith(".txt");
+  if (!isAllowed) {
+    setError("Please upload a PDF or TXT file");
     return;
   }
 
+  // Match the backend 5MB cap so oversized files fail fast in the UI.
+  if (file.size > 5 * 1024 * 1024) {
+    setError("File too large. Maximum size is 5MB.");
+    return;
+  }
+
+  setError("");
   setResume(file);
 };
 const handleGenerateAssessment = async () => {
@@ -62,6 +73,11 @@ const handleGenerateAssessment = async () => {
       return;
     }
 
+    if (!selfDescription.trim()) {
+      setError("Please enter a Self Description");
+      return;
+    }
+
     setLoading(true);
 
     const response = await generateInterviewReport({
@@ -69,7 +85,6 @@ const handleGenerateAssessment = async () => {
       selfDescription,
       jobDescription,
     });
-console.log(response)
     const reportId = response.interviewReportId || response.storedata?._id || response.storedata?.id;
     if (!reportId) {
       throw new Error("Interview report ID not returned from server");
@@ -115,7 +130,7 @@ console.log(response)
             {/* Upload */}
       <div className="mb-6">
   <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
-    Professional Resume (PDF)
+    Professional Resume (PDF or TXT)
   </label>
 
   <label
@@ -133,7 +148,7 @@ console.log(response)
         </p>
 
         <p className="text-xs text-green-600 mt-1">
-          PDF uploaded successfully
+          File uploaded successfully
         </p>
       </div>
     ) : (
@@ -148,7 +163,7 @@ console.log(response)
         </p>
 
         <p className="text-xs text-slate-400 mt-1">
-          Maximum file size: 10MB
+          Maximum file size: 5MB
         </p>
       </>
     )}
