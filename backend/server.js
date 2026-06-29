@@ -1,11 +1,6 @@
 const connectDB = require("./src/config/database")
 const app = require("./src/app")
 require('dotenv').config()
-const {
-  resume,
-  jobDescription,
-  selfDescription,
-} = require("./src/services/temp");
 
 connectDB()
 
