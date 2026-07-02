@@ -32,9 +32,8 @@ app.use(helmet());
 
 const allowedOrigins = (process.env.ORIGINS || "")
   .split(",")
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/$/, ""))
   .filter(Boolean);
-
 app.use(
   cors({
     origin: function (origin, callback) {

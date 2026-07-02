@@ -21,3 +21,7 @@ npm-debug.log*
 # editor / OS
 .DS_Store
 .vscode/
+
+
+
+*.txt
