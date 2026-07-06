@@ -16,6 +16,13 @@ const interviewReportSchema = z.object({
     .describe(
       "A score between 0 and 100 indicating how well the candidate's profile matches the job describe",
     ),
+  matchSummary: z
+    .string()
+    .optional()
+    .default("")
+    .describe(
+      "1-2 sentences justifying the match score: which required skills the candidate has and which important ones are missing",
+    ),
   technicalQuestions: z
     .array(
       z.object({
@@ -103,6 +110,11 @@ const geminiInterviewReportSchema = {
       type: Type.NUMBER,
       description:
         "A score between 0 and 100 indicating how well the candidate's profile matches the job description",
+    },
+    matchSummary: {
+      type: Type.STRING,
+      description:
+        "1-2 sentences justifying the match score: name the key required skills the candidate has and the most important ones they are missing, referencing their real background",
     },
     technicalQuestions: {
       type: Type.ARRAY,
@@ -206,6 +218,7 @@ const geminiInterviewReportSchema = {
   },
   required: [
     "matchScore",
+    "matchSummary",
     "technicalQuestions",
     "behavioralQuestions",
     "skillGaps",

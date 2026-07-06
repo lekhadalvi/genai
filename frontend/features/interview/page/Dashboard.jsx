@@ -176,9 +176,11 @@ const progress =
       </div>
     </div>
 
-    {/* Footer text */}
+    {/* Footer text: the AI's grounded justification when available, else a band label */}
     <p className="text-xs text-center font-medium text-slate-500 mt-auto">
-      {matchScore >= 80
+      {report?.matchSummary
+        ? report.matchSummary
+        : matchScore >= 80
         ? "Excellent match for this role."
         : matchScore >= 60
         ? "Good match. Improve skill gaps."

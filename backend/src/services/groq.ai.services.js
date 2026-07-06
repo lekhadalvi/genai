@@ -10,6 +10,7 @@ const groq = new Groq({
 
 const interviewReportSchema = z.object({
   matchScore: z.number().int().min(0).max(100),
+  matchSummary: z.string().optional().default(""),
   technicalQuestions: z.array(
     z.object({
       question: z.string(),

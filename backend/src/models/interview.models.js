@@ -70,6 +70,9 @@ const interviewSchema = new mongoose.Schema({
         min: 0,
         max: 100
     },
+    matchSummary: {
+        type: String,
+    },
     resume: {
         ...reuse("resume")
     },

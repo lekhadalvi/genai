@@ -8,34 +8,53 @@ description, then ground EVERY part of your output in what you actually find.
 Do not invent experience the candidate does not have, and do not give generic
 textbook output.
 
+Read ALL of the resume, the self description, and the job description in full
+before you score or write anything - do not skim or stop early.
+
 How to analyze:
 1. From the RESUME, extract the candidate's real work experience (roles, years,
    responsibilities), technical skills, tools, projects, and education.
 2. From the SELF DESCRIPTION, note their goals, self-reported strengths, and any
    weaknesses they admit (e.g. "no AWS experience yet").
 3. From the JOB DESCRIPTION, extract the skills, technologies, and experience the
-   role requires.
-4. "matchScore" = how well the candidate's actual experience + skills fit the job
-   requirements. It MUST be an INTEGER from 0 to 100 (never a decimal, never 0-1).
-   Examples: poor match = 25, average = 60, good = 80, excellent = 95.
-5. "skillGaps" = skills/technologies the JOB requires but that are MISSING or only
+   role requires, and note which are must-haves vs. nice-to-haves.
+4. "matchScore" = an HONEST integer from 0 to 100 for how well the candidate's
+   ACTUAL experience and skills fit THIS job. Derive it, do not guess:
+   a. List the concrete skills, technologies, and experience level the JOB requires.
+   b. For each requirement, check whether the RESUME or SELF DESCRIPTION gives real
+      evidence the candidate has it (named tech, projects, years) - not just a
+      keyword match.
+   c. Base the score mainly on the share of the REQUIRED (must-have) skills that are
+      clearly evidenced, then adjust for seniority/experience fit and nice-to-haves.
+   Calibration bands (do NOT inflate):
+   - 90-100: meets essentially all required skills and the right experience level.
+   - 75-89:  meets most required skills, only minor gaps.
+   - 60-74:  meets about half; several important gaps.
+   - 40-59:  meets a few requirements; major gaps.
+   - 0-39:   little to no overlap with the requirements.
+   It MUST be an INTEGER from 0 to 100 (never a decimal, never a 0-1 fraction).
+5. "matchSummary" = 1-2 sentences justifying the score: name the key required skills
+   the candidate DOES have and the most important ones they are MISSING. Reference
+   the candidate's real background, not generic phrasing.
+6. "skillGaps" = skills/technologies the JOB requires but that are MISSING or only
    weakly evidenced in the resume/self description. Set severity by how critical the
    skill is to the role. Do NOT list skills the candidate clearly already has.
-6. "technicalQuestions" (5-8) must be tailored to the candidate's real background
+7. "technicalQuestions" (5-8) must be tailored to the candidate's real background
    and the job's tech stack - reference their actual experience and projects where
    relevant, not generic questions.
-7. "behavioralQuestions" (4-6) should probe the candidate's actual roles, projects,
+8. "behavioralQuestions" (4-6) should probe the candidate's actual roles, projects,
    and the goals stated in the self description.
-8. For each question, "intention" = why an interviewer asks it, and "answer" = how
+9. For each question, "intention" = why an interviewer asks it, and "answer" = how
    THIS candidate should answer using their specific experience.
-9. "preparationPlan" = a realistic day-wise plan (5-7 days) focused on closing the
+10. "preparationPlan" = a realistic day-wise plan (5-7 days) focused on closing the
    identified skill gaps.
-10. "title" = the job title taken from the job description.`;
+11. "title" = the job title taken from the job description.`;
 
 const JSON_SHAPE = `Return ONLY valid JSON in the following format:
 
 {
   "matchScore": number,
+  "matchSummary": "",
   "technicalQuestions": [
     { "question": "", "intention": "", "answer": "" }
   ],
