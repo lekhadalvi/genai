@@ -1,33 +1,41 @@
-import  { useEffect, useState } from 'react';
+import  { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lightbulb, SearchSlash } from 'lucide-react';
+import { Lightbulb, SearchSlash, RotateCw } from 'lucide-react';
 import icon1 from "../../../src/assets/icon1.svg";
 import { getAllInterviewReport } from '../../interview/services/interview.api';
+import { useToast } from '../../../src/components/toast/ToastContext';
 
 const Home = () => {
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const fetchReports = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await getAllInterviewReport();
+
+      // Target correct nested list safely
+      const parsedReports = data?.reports || data?.report || data || [];
+      setReports(Array.isArray(parsedReports) ? parsedReports : []);
+    } catch (error) {
+      console.error("Failed to fetch reports:", error);
+      const message =
+        error?.response?.data?.message || "Failed to load your reports";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  }, [toast]);
 
   useEffect(() => {
-    const fetchReports = async () => {
-      try {
-        const data = await getAllInterviewReport();
-        console.log("Fetched reports data:", data);
-
-        // Target correct nested list safely
-        const parsedReports = data?.reports || data?.report || data || [];
-        setReports(Array.isArray(parsedReports) ? parsedReports : []);
-      } catch (error) {
-        console.error("Failed to fetch reports:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchReports();
-  }, []);
+  }, [fetchReports]);
 
   // Safe fallback calculation variable
   const reportsList = Array.isArray(reports) ? reports : [];
@@ -89,6 +97,19 @@ const Home = () => {
             {loading ? (
               <div className="flex items-center justify-center h-40 text-xs font-medium text-slate-400">
                 Loading workspace reports...
+              </div>
+            ) : error ? (
+              <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+                <p className="text-sm font-semibold text-red-600">{error}</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Something went wrong while loading your reports.
+                </p>
+                <button
+                  onClick={fetchReports}
+                  className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 border border-[#006A61] text-[#006A61] rounded-xl text-xs font-bold hover:bg-[#F3FEFC] transition-colors"
+                >
+                  <RotateCw size={14} /> Try Again
+                </button>
               </div>
             ) : reportsList.length > 0 ? (
               <div className="mt-5 space-y-3">

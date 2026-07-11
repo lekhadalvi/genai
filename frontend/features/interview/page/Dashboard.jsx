@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getInterviewReportByID } from '../services/interview.api';
-import { SearchIcon, SparklesIcon } from 'lucide-react';
+import { SearchIcon, SparklesIcon, RotateCw } from 'lucide-react';
 import { LightBulbIcon } from '../../../src/components/Icons';
+import { useToast } from '../../../src/components/toast/ToastContext';
 
 
 
 const Dashboard = () => {
   const { id } = useParams();
+  const toast = useToast();
 
   const [activeTab, setActiveTab] = useState('Technical');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [selectedQuestion, setSelectedQuestion] = useState(null);
   const [report, setReport] = useState(null);
 const [currentDay, setCurrentDay] = useState(0);
@@ -85,25 +88,45 @@ const progress =
   const currentQuestionData =
     questions.find((q) => q.id === effectiveSelectedId) || null;
 
-  useEffect(() => {
-    const fetchReport = async () => {
-      try {
-        const data = await getInterviewReportByID({ interviewReportId: id });
-        setReport(data.report || data);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchReport = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await getInterviewReportByID({ interviewReportId: id });
+      setReport(data.report || data);
+    } catch (err) {
+      console.error(err);
+      const message =
+        err?.response?.data?.message || "Failed to load report";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  }, [id, toast]);
 
+  useEffect(() => {
     fetchReport();
-  }, [id]);
+  }, [fetchReport]);
 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen font-medium text-slate-500">
         Loading Report...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen gap-3 px-4 text-center">
+        <p className="text-sm font-semibold text-red-600">{error}</p>
+        <button
+          onClick={fetchReport}
+          className="inline-flex items-center gap-2 px-5 py-2.5 border border-teal-700 text-teal-700 rounded-xl text-xs font-bold hover:bg-teal-50 transition-colors"
+        >
+          <RotateCw size={14} /> Try Again
+        </button>
       </div>
     );
   }

@@ -37,9 +37,12 @@ import { getmeApi, loginApi, logoutApi, registerApi } from "../services/auth.api
 
   const handleLogout = async () => {
     setLoading(true);
-    await logoutApi();
-    setUser(null);
-    setLoading(false);
+    try {
+      await logoutApi();
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
   };
   
   

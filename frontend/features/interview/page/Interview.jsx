@@ -2,9 +2,11 @@ import { ChartColumn, FileText, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { generateInterviewReport, getAllInterviewReport } from "../services/interview.api";
+import { useToast } from "../../../src/components/toast/ToastContext";
 
 const Interview = () => {
   const navigate = useNavigate();
+  const toast = useToast();
   const [reports, setReports] = useState([]);
   const[selfDescription,setSelfDescription]=useState("")
   const[jobDescription,setJobDescription]=useState("")
@@ -22,12 +24,16 @@ const Interview = () => {
         setReports(data?.report || data?.reports || []);
       } catch (error) {
         console.error("Failed to load recent reports", error);
+        toast.error(
+          error?.response?.data?.message || "Couldn't load recent reports"
+        );
       } finally {
         setRecentLoading(false);
       }
     };
 
     loadRecentReports();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 const handleFileChange = (e) => {
   const file = e.target.files[0];
@@ -42,39 +48,47 @@ const handleFileChange = (e) => {
     name.endsWith(".txt");
   if (!isAllowed) {
     setError("Please upload a PDF or TXT file");
+    toast.error("Please upload a PDF or TXT file");
     return;
   }
 
   // Match the backend 5MB cap so oversized files fail fast in the UI.
   if (file.size > 5 * 1024 * 1024) {
     setError("File too large. Maximum size is 5MB.");
+    toast.error("File too large. Maximum size is 5MB.");
     return;
   }
 
   setError("");
   setResume(file);
+  toast.success("Resume uploaded");
 };
+const fail = (message) => {
+  setError(message);
+  toast.error(message);
+};
+
 const handleGenerateAssessment = async () => {
   try {
     setError("");
 
     if (hasReport) {
-      setError("You have already generated a report. Only one report is allowed per user.");
+      fail("You have already generated a report. Only one report is allowed per user.");
       return;
     }
 
     if (!resume) {
-      setError("Please upload a resume");
+      fail("Please upload a resume");
       return;
     }
 
     if (!jobDescription.trim()) {
-      setError("Please enter Job Description");
+      fail("Please enter Job Description");
       return;
     }
 
     if (!selfDescription.trim()) {
-      setError("Please enter a Self Description");
+      fail("Please enter a Self Description");
       return;
     }
 
@@ -90,11 +104,15 @@ const handleGenerateAssessment = async () => {
       throw new Error("Interview report ID not returned from server");
     }
 
+    toast.success("Assessment generated successfully");
     navigate(`/report/${reportId}`);
 
   } catch (error) {
     console.error(error);
     setError(
+      error?.response?.data?.message || "Failed to generate report"
+    );
+    toast.error(
       error?.response?.data?.message || "Failed to generate report"
     );
   } finally {

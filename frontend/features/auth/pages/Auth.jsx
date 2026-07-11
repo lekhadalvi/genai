@@ -5,6 +5,7 @@ import useAuth from '../hooks/auth.hooks'
 import Logo from '../../../src/components/Logo'
 import { Eye, EyeOff, LockIcon, MailIcon, UserIcon } from 'lucide-react'
 import { TrendIcon } from '../../../src/components/Icons'
+import { useToast } from '../../../src/components/toast/ToastContext'
 
 
   const bars = [40, 65, 55, 90, 105]
@@ -19,6 +20,7 @@ const labelClass =
 const Auth = () => {
   const { handleLogin, handleRegister, loading } = useAuth()
   const navigate = useNavigate()
+  const toast = useToast()
   const [mode, setMode] = useState('login') 
   const [serverError, setServerError] = useState('')
  const [showPassword, setShowPassword] = useState(false)
@@ -47,14 +49,16 @@ const Auth = () => {
       }
       reset()
       setShowPassword(false)
+      toast.success(isLogin ? 'Welcome back!' : 'Account created successfully')
       navigate('/')
     } catch (err) {
-      setServerError(
+      const message =
         err?.message ||
-          (isLogin
-            ? 'Login failed. Please try again.'
-            : 'Could not create account. Please try again.')
-      )
+        (isLogin
+          ? 'Login failed. Please try again.'
+          : 'Could not create account. Please try again.')
+      setServerError(message)
+      toast.error(message)
       reset()
       setShowPassword(false)
     }

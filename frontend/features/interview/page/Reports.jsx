@@ -1,13 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { RotateCw } from "lucide-react";
 import { getAllInterviewReport } from "../services/interview.api";
+import { useToast } from "../../../src/components/toast/ToastContext";
 
 const Reports = () => {
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+  const [error, setError] = useState("");
+
   // Pagination State settings
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
@@ -16,21 +20,26 @@ const Reports = () => {
   const radius = 22;
   const circumference = 2 * Math.PI * radius;
 
-  useEffect(() => {
-    const loadReports = async () => {
-      try {
-        const data = await getAllInterviewReport();
-        console.log("Reports API Response:", data);
-        setReports(data?.report || data?.reports || data || []);
-      } catch (error) {
-        console.error("Failed to load reports:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const loadReports = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await getAllInterviewReport();
+      setReports(data?.report || data?.reports || data || []);
+    } catch (error) {
+      console.error("Failed to load reports:", error);
+      const message =
+        error?.response?.data?.message || "Failed to load reports";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  }, [toast]);
 
+  useEffect(() => {
     loadReports();
-  }, []);
+  }, [loadReports]);
 
   const reportCards = (Array.isArray(reports) ? reports : []).map((report) => ({
     id: report._id || report.id,
@@ -82,6 +91,19 @@ const Reports = () => {
           {loading ? (
             <div className="col-span-12 text-center text-xs font-medium text-slate-400 py-24">
               Loading workspace records...
+            </div>
+          ) : error ? (
+            <div className="col-span-12 flex flex-col items-center justify-center py-20 bg-white border border-slate-100 rounded-2xl">
+              <p className="text-sm font-semibold text-red-600">{error}</p>
+              <p className="text-xs text-slate-400 mt-1">
+                We couldn't load your workspace records.
+              </p>
+              <button
+                onClick={loadReports}
+                className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 border border-teal-700 text-teal-700 rounded-xl text-xs font-bold hover:bg-teal-50 transition-colors"
+              >
+                <RotateCw size={14} /> Try Again
+              </button>
             </div>
           ) : totalReports === 0 ? (
             <div className="col-span-12 text-center text-xs font-medium text-slate-400 py-24 bg-white border border-slate-100 rounded-2xl">

@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import Logo from './Logo'
 import useAuth from "../../features/auth/hooks/auth.hooks"
+import { useToast } from './toast/ToastContext'
 
 const navItems = [
   { to: "/", label: "Home" },
@@ -24,13 +25,25 @@ const initials = (user) => {
 const Navbar = () => {
     const [isopen,setIsopen] = useState(false)
     const [mobileOpen, setMobileOpen] = useState(false)
+    const [loggingOut, setLoggingOut] = useState(false)
     const dropdownRef = useRef(null)
   const { user, handleLogout } = useAuth()
   const navigate = useNavigate()
+  const toast = useToast()
 
   const onLogout = async () => {
-    await handleLogout()
-    navigate('/login')
+    if (loggingOut) return
+    setLoggingOut(true)
+    try {
+      await handleLogout()
+      toast.success('Logged out successfully')
+      navigate('/login')
+    } catch (err) {
+      console.error(err)
+      toast.error(err?.response?.data?.message || 'Failed to log out')
+    } finally {
+      setLoggingOut(false)
+    }
   }
 
   useEffect(() => {
@@ -104,9 +117,10 @@ const Navbar = () => {
 
                 <button
                   onClick={onLogout}
-                  className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50"
+                  disabled={loggingOut}
+                  className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Logout
+                  {loggingOut ? 'Logging out…' : 'Logout'}
                 </button>
 
               </div>
