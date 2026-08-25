@@ -5,6 +5,7 @@ const cookieParser = require("cookie-parser");
 const helmet = require("helmet");
 const hpp = require("hpp");
 const mongoSanitize = require("express-mongo-sanitize");
+const mongoose = require("mongoose");
 require("dotenv").config();
 
 const authRouter = require("./routes/auth.routes");
@@ -73,6 +74,20 @@ app.use("/auth/api/interview", interviewRouter);
 // ✅ Health check route
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "OK" });
+});
+
+app.get("/health/db", async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({ status: "unavailable", database: "disconnected" });
+    }
+
+    await mongoose.connection.db.command({ ping: 1 });
+    return res.status(200).json({ status: "OK", database: "connected" });
+  } catch (error) {
+    console.error("Database health check failed:", error.message);
+    return res.status(503).json({ status: "unavailable", database: "disconnected" });
+  }
 });
 
 // 404 + centralized error handling (must be registered last).
