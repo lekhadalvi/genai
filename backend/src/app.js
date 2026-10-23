@@ -68,10 +68,21 @@ app.use(hpp());
 // Coarse global rate limit across all routes.
 app.use(globalLimiter);
 
+// Database connection guard: prevents 10-second request hangs and 500 errors when DB is disconnected
+const dbGuard = (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      message:
+        "Database is unavailable. Please verify that your MongoDB cluster is running and unpaused in MongoDB Atlas, and that MONGO_URI in Render is up to date.",
+    });
+  }
+  next();
+};
+
 // Routes
-app.use("/auth/api", authRouter);
-app.use("/auth/api/interview", interviewRouter);
-app.use("/auth/api/admin", adminRouter);
+app.use("/auth/api", dbGuard, authRouter);
+app.use("/auth/api/interview", dbGuard, interviewRouter);
+app.use("/auth/api/admin", dbGuard, adminRouter);
 
 // ✅ Health check route
 app.get("/health", (req, res) => {
