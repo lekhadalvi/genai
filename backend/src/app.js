@@ -79,12 +79,67 @@ const dbGuard = (req, res, next) => {
   next();
 };
 
-// Routes
+// Route to query and return database info & data directly
+const getDbInfo = async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        status: "disconnected",
+        message: "Database is not connected",
+        readyState: mongoose.connection.readyState,
+      });
+    }
+
+    const User = require("./models/user.model");
+    const Interview = require("./models/interview.models");
+
+    const [userCount, reportCount, recentReports] = await Promise.all([
+      User.countDocuments().catch(() => 0),
+      Interview.countDocuments().catch(() => 0),
+      Interview.find()
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .select("-resume -selfDescription")
+        .populate("user", "username email")
+        .catch(() => []),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      status: "connected",
+      message: "Database is connected and responding",
+      database: {
+        name: mongoose.connection.name,
+        host: mongoose.connection.host,
+        readyState: mongoose.connection.readyState,
+      },
+      counts: {
+        totalUsers: userCount,
+        totalReports: reportCount,
+      },
+      recentReports,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      status: "error",
+      message: error.message || "Failed to query database",
+    });
+  }
+};
+
+// Direct DB routes
+app.get("/api/db", getDbInfo);
+app.get("/auth/api/db", getDbInfo);
+
+// Protected API routes
 app.use("/auth/api", dbGuard, authRouter);
 app.use("/auth/api/interview", dbGuard, interviewRouter);
 app.use("/auth/api/admin", dbGuard, adminRouter);
 
-// ✅ Health check route
+// ✅ Health check routes
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "OK" });
 });
@@ -98,7 +153,6 @@ app.get("/health/db", async (req, res) => {
     await mongoose.connection.db.command({ ping: 1 });
     return res.status(200).json({ status: "OK", database: "connected" });
   } catch (error) {
-    console.error("Database health check failed:", error.message);
     return res.status(503).json({ status: "unavailable", database: "disconnected" });
   }
 });
