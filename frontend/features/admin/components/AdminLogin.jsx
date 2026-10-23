@@ -23,7 +23,7 @@ const AdminLogin = ({ onLoginSuccess }) => {
     try {
       await onLoginSuccess(username.trim(), password);
     } catch (err) {
-      console.error("Admin login error:", err);
+      
       const msg = err?.response?.data?.message || "Invalid admin credentials";
       setError(msg);
       toast.error(msg);
@@ -141,3 +141,4 @@ const AdminLogin = ({ onLoginSuccess }) => {
 };
 
 export default AdminLogin;
+

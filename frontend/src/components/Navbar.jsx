@@ -38,7 +38,7 @@ const Navbar = () => {
       toast.success('Logged out successfully')
       navigate('/login')
     } catch (err) {
-      console.error(err)
+      
       toast.error(err?.response?.data?.message || 'Failed to log out')
     } finally {
       setLoggingOut(false)
@@ -162,3 +162,4 @@ const Navbar = () => {
 }
 
 export default Navbar
+

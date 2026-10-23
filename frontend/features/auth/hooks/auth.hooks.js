@@ -53,7 +53,7 @@ const useAuth = () => {
     try {
       await logoutApi();
     } catch (e) {
-      console.warn("Logout API warning:", e?.message);
+      
     } finally {
       localStorage.removeItem("token");
       setUser(null);
@@ -71,3 +71,4 @@ const useAuth = () => {
 };
 
 export default useAuth;
+

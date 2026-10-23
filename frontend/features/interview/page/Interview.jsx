@@ -23,7 +23,7 @@ const Interview = () => {
         const data = await getAllInterviewReport();
         setReports(data?.report || data?.reports || []);
       } catch (error) {
-        console.error("Failed to load recent reports", error);
+        
         toast.error(
           error?.response?.data?.message || "Couldn't load recent reports"
         );
@@ -108,7 +108,7 @@ const handleGenerateAssessment = async () => {
     navigate(`/report/${reportId}`);
 
   } catch (error) {
-    console.error(error);
+    
     setError(
       error?.response?.data?.message || "Failed to generate report"
     );

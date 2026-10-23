@@ -45,7 +45,7 @@ const AdminPage = () => {
     try {
       await adminLogoutApi();
     } catch (e) {
-      console.warn("Admin logout error:", e?.message);
+      
     } finally {
       localStorage.removeItem("admin_token");
       setAdminUser(null);
@@ -72,3 +72,4 @@ const AdminPage = () => {
 };
 
 export default AdminPage;
+

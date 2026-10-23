@@ -95,7 +95,7 @@ const progress =
       const data = await getInterviewReportByID({ interviewReportId: id });
       setReport(data.report || data);
     } catch (err) {
-      console.error(err);
+      
       const message =
         err?.response?.data?.message || "Failed to load report";
       setError(message);

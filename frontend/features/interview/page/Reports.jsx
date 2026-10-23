@@ -27,7 +27,7 @@ const Reports = () => {
       const data = await getAllInterviewReport();
       setReports(data?.report || data?.reports || data || []);
     } catch (error) {
-      console.error("Failed to load reports:", error);
+      
       const message =
         error?.response?.data?.message || "Failed to load reports";
       setError(message);

@@ -23,7 +23,7 @@ const Home = () => {
       const parsedReports = data?.reports || data?.report || data || [];
       setReports(Array.isArray(parsedReports) ? parsedReports : []);
     } catch (error) {
-      console.error("Failed to fetch reports:", error);
+      
       const message =
         error?.response?.data?.message || "Failed to load your reports";
       setError(message);

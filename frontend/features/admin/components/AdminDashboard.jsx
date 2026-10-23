@@ -67,15 +67,15 @@ const AdminDashboard = ({ adminUser, onLogout }) => {
     try {
       const [statsRes, usersRes, reportsRes] = await Promise.all([
         adminGetStatsApi().catch((err) => {
-          console.warn("Stats API failed:", err);
+          
           return { stats: null };
         }),
         adminGetUsersApi().catch((err) => {
-          console.warn("Users API failed:", err);
+          
           return { users: [] };
         }),
         adminGetReportsApi().catch((err) => {
-          console.warn("Reports API failed:", err);
+          
           return { reports: [] };
         }),
       ]);
@@ -85,7 +85,7 @@ const AdminDashboard = ({ adminUser, onLogout }) => {
       if (reportsRes?.reports) setReports(reportsRes.reports);
       if (isRefresh) toast.success("Dashboard data refreshed");
     } catch (err) {
-      console.error("Failed to load admin data:", err);
+      
       toast.error("Failed to load dashboard data");
     } finally {
       setLoading(false);
@@ -125,7 +125,7 @@ const AdminDashboard = ({ adminUser, onLogout }) => {
         toast.success("Report results regenerated successfully!");
       }
     } catch (err) {
-      console.error("Regeneration error:", err);
+      
       toast.error(
         err?.response?.data?.message || "Failed to regenerate report results"
       );
@@ -1149,3 +1149,4 @@ const AdminDashboard = ({ adminUser, onLogout }) => {
 };
 
 export default AdminDashboard;
+
