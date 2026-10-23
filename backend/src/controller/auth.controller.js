@@ -29,8 +29,6 @@ const cookieOptions = {
   maxAge: 60 * 60 * 1000, // 1h, matches JWT expiry
 };
 
-
-
 const registerController = async (req, res) => {
   const { username, email, password } = req.body;
 
@@ -57,6 +55,12 @@ const registerController = async (req, res) => {
     res.cookie("token", token, cookieOptions);
     res.status(201).json({
       message: "user registered successfully",
+      user: {
+        user: user._id,
+        name: user.username,
+        mail: user.email,
+      },
+      token,
     });
   } catch (err) {
     console.error("Error registering user:", err);
@@ -112,6 +116,12 @@ const loginController = async (req, res) => {
     res.cookie("token", token, cookieOptions);
     res.status(200).json({
       message: "user logged in successfully",
+      user: {
+        user: user._id,
+        name: user.username,
+        mail: user.email,
+      },
+      token,
     });
   } catch (err) {
     console.error("Error logging in user:", err);
@@ -119,43 +129,42 @@ const loginController = async (req, res) => {
   }
 };
 
-const logoutController =async(req,res)=>{
-  const token = req.cookies.token
+const logoutController = async (req, res) => {
+  const token = req.cookies.token;
   try {
-    if(token){
-      const blacklist_token = await Blacklist.create({token})
+    if (token) {
+      await Blacklist.create({ token });
     }
     res.clearCookie("token", {
       httpOnly: cookieOptions.httpOnly,
       secure: cookieOptions.secure,
       sameSite: cookieOptions.sameSite,
-    })
-    return res.status(200).json({message:"logout successful"})
+    });
+    return res.status(200).json({ message: "logout successful" });
   } catch (error) {
-    return res.status(500).json({message:"internal server error",error: error.message})
+    return res.status(500).json({ message: "internal server error", error: error.message });
   }
-}
+};
 
-
- const getmeController = async(req,res) =>{
-  const user = req.user.id
+const getmeController = async (req, res) => {
+  const user = req.user.id;
   try {
-    if(!user){
-       return res.status(404).json({message:"user not found"})
-
+    if (!user) {
+      return res.status(404).json({ message: "user not found" });
     }
     const findUser = await User.findById(user);
-    if(!findUser){
-       return res.status(404).json({message:"user not found"})
+    if (!findUser) {
+      return res.status(404).json({ message: "user not found" });
     }
-    return res.status(200).json({message:"user found",
-      user : findUser._id,
-      name : findUser.username,
-      mail : findUser.email
-    })
+    return res.status(200).json({
+      message: "user found",
+      user: findUser._id,
+      name: findUser.username,
+      mail: findUser.email,
+    });
   } catch (error) {
-     return res.status(500).json({message:"internal server error",error: error.message})
+    return res.status(500).json({ message: "internal server error", error: error.message });
   }
- }
+};
 
-module.exports = { loginController, registerController,logoutController,getmeController };
+module.exports = { loginController, registerController, logoutController, getmeController };

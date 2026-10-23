@@ -13,6 +13,7 @@ export const AuthProvider = ({ children }) => {
         const data = await getmeApi();
         setUser(data);
       } catch (e) {
+        localStorage.removeItem("token");
         setUser(null);
       } finally {
         setLoading(false);

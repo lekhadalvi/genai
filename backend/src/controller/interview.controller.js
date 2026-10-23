@@ -146,4 +146,9 @@ const getAllReports = async(req,res)=>{
     return res.status(500).json({message:"Failed to fetch reports"});
   }
 }
-module.exports = { generatereport, getSingleReport, getAllReports };
+module.exports = {
+  generatereport,
+  getSingleReport,
+  getAllReports,
+  generateReportWithFallback,
+};

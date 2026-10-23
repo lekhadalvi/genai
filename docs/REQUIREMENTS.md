@@ -102,6 +102,8 @@ Installed with `npm install` inside [frontend/](../frontend/).
 | `RATE_LIMIT_REPORT_MAX` | no | `5` | Report generations per user per hour. |
 | `MAX_FAILED_ATTEMPTS` | no | `5` | Failed logins before the account locks. |
 | `LOCK_TIME_MINUTES` | no | `15` | How long an account stays locked. |
+| `ADMIN_USERNAME` | yes | `admin` | Admin portal username (for `/admin` route). |
+| `ADMIN_PASSWORD` | yes | `adminpassword123` | Admin portal password (for `/admin` route). |
 
 ### Frontend — `frontend/.env`
 

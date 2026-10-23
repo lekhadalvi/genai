@@ -10,6 +10,7 @@ require("dotenv").config();
 
 const authRouter = require("./routes/auth.routes");
 const interviewRouter = require("./routes/interview.routes");
+const adminRouter = require("./routes/admin.routes");
 const { globalLimiter } = require("./middleware/rateLimit.middleware");
 const { notFound, errorHandler } = require("./middleware/error.middleware");
 
@@ -70,6 +71,7 @@ app.use(globalLimiter);
 // Routes
 app.use("/auth/api", authRouter);
 app.use("/auth/api/interview", interviewRouter);
+app.use("/auth/api/admin", adminRouter);
 
 // ✅ Health check route
 app.get("/health", (req, res) => {

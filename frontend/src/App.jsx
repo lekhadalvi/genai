@@ -9,6 +9,7 @@ import Interview from '../features/interview/page/Interview'
 import Layout from './components/Layout'
 import Reports from '../features/interview/page/Reports'
 import Dashboard from '../features/interview/page/Dashboard'
+import AdminPage from '../features/admin/pages/AdminPage'
 
 function App() {
   return (
@@ -20,15 +21,19 @@ function App() {
           <Route path="/signup" element={<Auth />} />
         </Route>
 
-        {/* Protected Routes sharing a Layout */}
+        {/* Protected Candidate Routes sharing a Layout */}
         <Route element={<Protected />}>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
             <Route path="/interview" element={<Interview />} />
-            <Route path="/reports" element={<Reports/>} />
-            <Route path="/report/:id" element={<Dashboard/>} />
+            <Route path="/reports" element={<Reports />} />
+            <Route path="/report/:id" element={<Dashboard />} />
           </Route>
         </Route>
+
+        {/* Admin Portal Protected Route (credentials from .env) */}
+        <Route path="/admin" element={<AdminPage />} />
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>

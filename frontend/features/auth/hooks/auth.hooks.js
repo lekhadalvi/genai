@@ -2,31 +2,44 @@ import { AuthContext } from "../context/auth.context";
 import { useContext } from "react";
 import { getmeApi, loginApi, logoutApi, registerApi } from "../services/auth.api";
 
- const useAuth = () => {
+const useAuth = () => {
   const context = useContext(AuthContext);
   const { user, setUser, loading, setLoading } = context;
 
-  
   const handleLogin = async ({ email, password }) => {
     setLoading(true);
     try {
       const response = await loginApi({ email, password });
-      const me = await getmeApi();
-      setUser(me);
+      if (response?.token) {
+        localStorage.setItem("token", response.token);
+      }
+      if (response?.user) {
+        setUser(response.user);
+      } else {
+        const me = await getmeApi();
+        setUser(me);
+      }
       return response;
     } catch (e) {
-      // Re-throw so the caller (Auth page) can show the error message
       throw new Error(e?.response?.data?.message || "Login failed", { cause: e });
     } finally {
       setLoading(false);
     }
   };
+
   const handleRegister = async ({ email, password, username }) => {
     setLoading(true);
     try {
       const response = await registerApi({ email, password, username });
-      const me = await getmeApi();
-      setUser(me);
+      if (response?.token) {
+        localStorage.setItem("token", response.token);
+      }
+      if (response?.user) {
+        setUser(response.user);
+      } else {
+        const me = await getmeApi();
+        setUser(me);
+      }
       return response;
     } catch (e) {
       throw new Error(e?.response?.data?.message || "Could not create account", { cause: e });
@@ -39,13 +52,15 @@ import { getmeApi, loginApi, logoutApi, registerApi } from "../services/auth.api
     setLoading(true);
     try {
       await logoutApi();
-      setUser(null);
+    } catch (e) {
+      console.warn("Logout API warning:", e?.message);
     } finally {
+      localStorage.removeItem("token");
+      setUser(null);
       setLoading(false);
     }
   };
-  
-  
+
   return {
     user,
     loading,
@@ -54,4 +69,5 @@ import { getmeApi, loginApi, logoutApi, registerApi } from "../services/auth.api
     handleLogout,
   };
 };
+
 export default useAuth;
