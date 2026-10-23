@@ -3,6 +3,7 @@ import axios from "axios";
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "/auth/api",
   withCredentials: true,
+  timeout: 15000, // 15 second safety cap to prevent indefinite hanging
 });
 
 api.interceptors.request.use((config) => {

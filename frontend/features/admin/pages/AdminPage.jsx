@@ -11,13 +11,19 @@ const AdminPage = () => {
 
   useEffect(() => {
     const verifyAdmin = async () => {
+      const adminToken = localStorage.getItem("admin_token");
+      if (!adminToken) {
+        setAdminUser(null);
+        setCheckingAuth(false);
+        return;
+      }
+
       try {
         const res = await adminGetMeApi();
         if (res?.admin) {
           setAdminUser(res.admin);
         }
       } catch (err) {
-        // Not authenticated as admin
         localStorage.removeItem("admin_token");
         setAdminUser(null);
       } finally {
@@ -45,7 +51,7 @@ const AdminPage = () => {
     try {
       await adminLogoutApi();
     } catch (e) {
-      
+      // silenced
     } finally {
       localStorage.removeItem("admin_token");
       setAdminUser(null);
@@ -58,7 +64,7 @@ const AdminPage = () => {
       <div className="min-h-screen bg-[#0B0F19] flex items-center justify-center text-slate-400 font-sans text-xs">
         <div className="flex flex-col items-center gap-3">
           <div className="w-6 h-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
-          <span>Verifying Admin Authorization...</span>
+          <span>Loading...</span>
         </div>
       </div>
     );
@@ -72,4 +78,3 @@ const AdminPage = () => {
 };
 
 export default AdminPage;
-
